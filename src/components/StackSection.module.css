@@ -1,0 +1,198 @@
+.cut {
+  position: relative;
+}
+
+.strata {
+  border-top: 2px solid var(--ultramar);
+}
+
+.stratum {
+  border-bottom: 1px solid var(--ultramar);
+}
+
+.stratumHead {
+  font: inherit;
+}
+
+.stratumButton {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) 40px;
+  align-items: center;
+  gap: var(--s4);
+  width: 100%;
+  min-height: 72px;
+  padding: var(--s3) 0;
+  text-align: left;
+  color: var(--nanquim);
+}
+
+@media (min-width: 900px) {
+  .stratumButton {
+    grid-template-columns: 56px minmax(0, 5fr) minmax(0, 6fr) 40px;
+    min-height: 84px;
+  }
+}
+
+.index {
+  color: var(--ardosia);
+}
+
+.name {
+  font-family: var(--f-rotulo);
+  font-stretch: 125%;
+  font-weight: 800;
+  font-size: clamp(1rem, 2.4vw, 1.625rem);
+  line-height: 1.1;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: var(--nanquim);
+  transition: color 0.18s var(--ease-out);
+}
+
+.stratumButton:hover .name,
+.stratum[data-open="true"] .name {
+  color: var(--ultramar);
+}
+
+.description {
+  display: none;
+  color: var(--ardosia);
+  font-size: 1.0625rem;
+  line-height: 1.4;
+}
+
+@media (min-width: 900px) {
+  .description {
+    display: block;
+  }
+}
+
+.toggle {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  justify-self: end;
+  border: 1.5px solid var(--ultramar);
+  border-radius: 50%;
+  color: var(--ultramar);
+  transition: background-color 0.18s var(--ease-out), color 0.18s var(--ease-out);
+}
+
+.stratum[data-open="true"] .toggle {
+  background: var(--ultramar);
+  color: var(--porcelana);
+}
+
+.body {
+  overflow: hidden;
+}
+
+.bodyInner {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  gap: var(--s4);
+  padding-bottom: var(--s6);
+}
+
+@media (min-width: 900px) {
+  .bodyInner {
+    grid-template-columns: 56px minmax(0, 1fr);
+  }
+}
+
+/* Hachura de corte a 45°: o material do estrato aberto. */
+.hatch {
+  align-self: stretch;
+  min-height: 100%;
+  border-right: 1px solid var(--ultramar);
+  background-image: repeating-linear-gradient(-45deg, var(--ultramar) 0 1px, transparent 1px 7px);
+  opacity: 0.55;
+}
+
+.content {
+  display: grid;
+  gap: var(--s5);
+  max-width: 64rem;
+}
+
+.descriptionMobile {
+  color: var(--ardosia);
+}
+
+@media (min-width: 900px) {
+  .descriptionMobile {
+    display: none;
+  }
+}
+
+.items {
+  font-size: clamp(1.25rem, 2.4vw, 1.75rem);
+  line-height: 1.45;
+  color: var(--nanquim);
+}
+
+.item {
+  display: inline;
+}
+
+.sep {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin: 0 0.55em 0.18em;
+  border: 1.5px solid var(--sinal);
+  transform: rotate(45deg);
+}
+
+.cases {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s3) var(--s5);
+}
+
+.casesLabel {
+  color: var(--ardosia);
+}
+
+.caseLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2) var(--s5);
+}
+
+.caseLink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  min-height: 44px;
+  color: var(--ultramar);
+  font-family: var(--f-rotulo);
+  font-stretch: 100%;
+  font-weight: 600;
+  font-size: 0.9375rem;
+}
+
+.caseLink:hover > span:last-child {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.caseBall {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1.5px solid var(--ultramar);
+  border-radius: 50%;
+  font-stretch: 125%;
+  font-weight: 800;
+  font-size: 0.75rem;
+  transition: background-color 0.18s var(--ease-out), color 0.18s var(--ease-out);
+}
+
+.caseLink:hover .caseBall {
+  background: var(--ultramar);
+  color: var(--porcelana);
+}

@@ -1,0 +1,22 @@
+# dependências
+/node_modules
+
+# Next.js
+/.next/
+/out/
+next-env.d.ts
+*.tsbuildinfo
+
+# ambiente
+.env*
+
+# sistema e logs
+.DS_Store
+npm-debug.log*
+
+# briefing interno: não vai para o repositório público
+BRIEF.md
+
+# testes internos com a lista de nomes proibidos: não vão para o repositório público
+src/lib/aiGuide.test.ts
+src/lib/content.test.ts

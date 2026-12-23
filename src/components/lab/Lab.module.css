@@ -1,0 +1,426 @@
+/* Placa de cianótipo: a única área escura da prancha, em azul de impressão (não navy). */
+.plate {
+  margin-top: clamp(72px, 11vw, 144px);
+  padding-block: clamp(56px, 8vw, 104px);
+  color: var(--porcelana);
+  background-color: var(--cianotipo);
+  background-image:
+    linear-gradient(to right, rgba(238, 242, 250, 0.09) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(238, 242, 250, 0.09) 1px, transparent 1px),
+    linear-gradient(to right, rgba(238, 242, 250, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(238, 242, 250, 0.04) 1px, transparent 1px);
+  background-size: 120px 120px, 120px 120px, 24px 24px, 24px 24px;
+  background-position: -1px -1px;
+}
+
+.inner {
+  position: relative;
+}
+
+.disclaimer {
+  display: inline-block;
+  padding: var(--s2) var(--s3);
+  border: 1px dashed var(--gelo);
+  color: var(--porcelana);
+}
+
+.bench {
+  position: relative;
+}
+
+.grid {
+  display: grid;
+  gap: var(--s7);
+}
+
+@media (min-width: 1024px) {
+  .grid {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+    gap: var(--s8);
+  }
+}
+
+.controlLabel {
+  color: var(--gelo);
+}
+
+/* ───────── Seletor rotativo ───────── */
+
+.controls {
+  display: grid;
+  gap: var(--s5);
+  align-content: start;
+}
+
+.selector {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: var(--s5);
+  align-items: center;
+}
+
+.knob {
+  position: relative;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+}
+
+.knobScale {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.knobTick {
+  stroke: rgba(238, 242, 250, 0.45);
+  stroke-width: 1;
+}
+
+.knobTickMajor {
+  stroke: var(--porcelana);
+  stroke-width: 2;
+}
+
+.knobNum {
+  font-family: var(--f-mono);
+  font-size: 10px;
+  fill: var(--gelo);
+}
+
+.knobBody {
+  position: absolute;
+  inset: 34px;
+  border-radius: 50%;
+  border: 1.5px solid var(--porcelana);
+  background: var(--cianotipo-fundo);
+  box-shadow: inset 0 0 0 5px var(--cianotipo);
+}
+
+.knobPointer {
+  position: absolute;
+  left: calc(50% - 1.5px);
+  top: 4px;
+  width: 3px;
+  height: 42%;
+  background: var(--sinal-placa);
+}
+
+.options {
+  display: grid;
+  border-top: 1px solid var(--fio-placa);
+}
+
+.option {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--s3);
+  align-items: start;
+  min-height: 56px;
+  padding: var(--s3) var(--s3);
+  border-bottom: 1px solid var(--fio-placa);
+  text-align: left;
+  color: var(--porcelana);
+}
+
+.optionMark {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: rgba(238, 242, 250, 0.1);
+  outline: 1px solid rgba(238, 242, 250, 0.6);
+  outline-offset: -1px;
+}
+
+.optionNum {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  margin-top: 1px;
+  border: 1.5px solid var(--gelo);
+  border-radius: 50%;
+  color: var(--porcelana);
+  font-size: 0.6875rem;
+}
+
+.option[aria-checked="true"] .optionNum {
+  border-color: var(--sinal-placa);
+  background: var(--sinal-placa);
+  color: var(--cianotipo-fundo);
+}
+
+.optionText {
+  display: grid;
+  gap: 2px;
+}
+
+.optionName {
+  font-family: var(--f-rotulo);
+  font-stretch: 100%;
+  font-weight: 700;
+  font-size: 0.9375rem;
+  line-height: 1.3;
+}
+
+.optionSummary {
+  color: var(--gelo);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+
+.option:hover .optionName {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* ───────── Botão de pressão com anel de progresso ───────── */
+
+.run {
+  position: relative;
+  justify-self: start;
+  width: 148px;
+  height: 148px;
+  border-radius: 50%;
+  color: var(--ultramar);
+}
+
+.runRing {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.runTrack {
+  fill: none;
+  stroke: rgba(238, 242, 250, 0.28);
+  stroke-width: 3;
+}
+
+.runProgress {
+  fill: none;
+  stroke: var(--sinal-placa);
+  stroke-width: 5;
+  stroke-linecap: butt;
+}
+
+.runFace {
+  position: absolute;
+  inset: 16px;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--s2);
+  padding: var(--s2);
+  border-radius: 50%;
+  background: var(--porcelana);
+  text-align: center;
+  transition: background-color 0.18s var(--ease-out);
+}
+
+.run:hover:not(:disabled) .runFace {
+  background: #ffffff;
+}
+
+.run:disabled {
+  cursor: progress;
+}
+
+.runIcon {
+  color: var(--sinal-texto);
+}
+
+.runText {
+  font-family: var(--f-rotulo);
+  font-stretch: 100%;
+  font-weight: 800;
+  font-size: 0.6875rem;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  max-width: 10ch;
+}
+
+/* ───────── Trilho de estações ───────── */
+
+.stage {
+  display: grid;
+  gap: var(--s5);
+  min-width: 0;
+}
+
+.track {
+  position: relative;
+  display: grid;
+  gap: var(--s4);
+}
+
+.rail {
+  position: absolute;
+  background: rgba(238, 242, 250, 0.55);
+}
+
+.station {
+  position: relative;
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  gap: var(--s4);
+  align-items: start;
+}
+
+.stationDot {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1.5px solid var(--gelo);
+  border-radius: 50%;
+  background: var(--cianotipo);
+  color: var(--porcelana);
+  transition: background-color 0.25s var(--ease-out), color 0.25s var(--ease-out), border-color 0.25s var(--ease-out);
+}
+
+.station[data-state="feito"] .stationDot {
+  background: var(--porcelana);
+  border-color: var(--porcelana);
+  color: var(--ultramar);
+}
+
+.station[data-state="rodando"] .stationDot {
+  border-color: var(--sinal-placa);
+}
+
+.signal {
+  position: absolute;
+  inset: -8px;
+  border: 2px solid var(--sinal-placa);
+  border-radius: 50%;
+}
+
+.stationText {
+  display: grid;
+  gap: 2px;
+  padding-top: var(--s1);
+}
+
+.stationLabel {
+  font-family: var(--f-rotulo);
+  font-stretch: 100%;
+  font-weight: 700;
+  font-size: 0.9375rem;
+}
+
+.stationDetail {
+  color: var(--gelo);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+
+.stationState {
+  color: var(--gelo);
+  font-size: 0.6875rem;
+  margin-top: 2px;
+}
+
+.station[data-state="rodando"] .stationState {
+  color: var(--sinal-placa);
+}
+
+/* Vertical (celular e tablet): o trilho desce pela esquerda. */
+@media (max-width: 899px) {
+  .rail {
+    left: 19.25px;
+    top: 20px;
+    bottom: 20px;
+    width: 1.5px;
+    transform-origin: top center;
+  }
+}
+
+/* Horizontal (tela larga): as estações ficam lado a lado sobre o trilho. */
+@media (min-width: 900px) {
+  .track {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--s3);
+  }
+  .rail {
+    left: 10%;
+    right: 10%;
+    top: 19.25px;
+    height: 1.5px;
+    transform-origin: left center;
+  }
+  .station {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    justify-items: center;
+    text-align: center;
+    gap: var(--s3);
+  }
+}
+
+/* ───────── Fita da demonstração ───────── */
+
+.tape {
+  display: grid;
+  gap: var(--s3);
+  padding: var(--s4) var(--s4) var(--s5);
+  background: var(--cianotipo-fundo);
+  border-top: 2px dashed rgba(238, 242, 250, 0.35);
+  border-bottom: 2px dashed rgba(238, 242, 250, 0.35);
+}
+
+.tapeHead {
+  color: var(--gelo);
+}
+
+.tapeList {
+  display: grid;
+  gap: var(--s2);
+  min-height: 176px;
+  align-content: start;
+}
+
+.tapeEmpty {
+  color: var(--gelo);
+  font-style: italic;
+}
+
+.tapeLine {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: var(--s3);
+  font-family: var(--f-mono);
+  font-stretch: 87.5%;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--porcelana);
+}
+
+.tapeTime {
+  color: var(--gelo);
+  font-variant-numeric: tabular-nums;
+}
+
+.tapeLine[data-final="true"] {
+  color: var(--sinal-placa);
+}
+
+@media (max-width: 479px) {
+  .selector {
+    grid-template-columns: 1fr;
+  }
+  .knob {
+    justify-self: start;
+  }
+  .tapeLine {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}

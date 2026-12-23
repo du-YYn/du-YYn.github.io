@@ -1,0 +1,630 @@
+/* ───────── Instrumento de consulta ───────── */
+
+.instrument {
+  display: grid;
+  gap: var(--s6);
+  min-width: 0;
+}
+
+.form {
+  display: grid;
+  gap: var(--s3);
+}
+
+.labelRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s2) var(--s4);
+}
+
+.label {
+  color: var(--ultramar);
+  font-size: 0.8125rem;
+}
+
+.local {
+  color: var(--ardosia);
+}
+
+.field {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  gap: var(--s3);
+  padding-bottom: var(--s2);
+}
+
+.input {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 56px;
+  padding: 0 2px;
+  border: 0;
+  background: transparent;
+  color: var(--nanquim);
+  font-family: var(--f-texto);
+  font-size: clamp(1.25rem, 2.3vw, 1.75rem);
+  font-weight: 400;
+  outline: none;
+}
+
+.input::placeholder {
+  color: var(--ardosia);
+  font-style: italic;
+  opacity: 1;
+}
+
+/* O fio do campo: a linha onde se escreve, que se estende na entrada. */
+.fieldRule {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--ultramar);
+  transform-origin: left center;
+}
+
+.field:focus-within .fieldRule {
+  background: var(--sinal);
+}
+
+.input:focus-visible {
+  outline: none;
+}
+
+.submit {
+  flex: none;
+  align-self: center;
+}
+
+.arrow {
+  flex: none;
+}
+
+/* Régua de caracteres */
+.ruler {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+}
+
+.ticks {
+  position: relative;
+  flex: 1 1 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  height: 12px;
+  overflow: hidden;
+}
+
+.tick {
+  width: 1px;
+  height: 6px;
+  background: var(--fio-forte);
+  transition: background-color 0.2s var(--ease-out), height 0.2s var(--ease-out);
+}
+
+.tick[data-major="true"] {
+  height: 11px;
+}
+
+.tick[data-on="true"] {
+  background: var(--ultramar);
+  width: 2px;
+}
+
+.ruler[data-reading="true"] .ticks::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 18%;
+  background: linear-gradient(90deg, transparent, rgba(229, 69, 27, 0.55), transparent);
+  animation: varre 0.9s var(--ease-out) infinite;
+}
+
+@keyframes varre {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(560%);
+  }
+}
+
+.count {
+  flex: none;
+  color: var(--ardosia);
+  font-variant-numeric: tabular-nums;
+}
+
+.hint {
+  color: var(--ardosia);
+  font-size: 1rem;
+  max-width: 52ch;
+}
+
+/* ───────── Leitura da resposta ───────── */
+
+.readingSlot:empty {
+  display: none;
+}
+
+.reading {
+  display: grid;
+  gap: var(--s3);
+  padding: var(--s4) 0 var(--s4) var(--s5);
+  border-left: 1px solid var(--ultramar);
+  position: relative;
+}
+
+.reading::before {
+  content: "";
+  position: absolute;
+  left: -5px;
+  top: calc(var(--s4) + 3px);
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--sinal);
+}
+
+.readingHead {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  color: var(--ultramar);
+}
+
+.readingQuestion {
+  color: var(--ardosia);
+  overflow-wrap: anywhere;
+}
+
+.readingWait {
+  font-style: italic;
+  color: var(--ardosia);
+}
+
+.answer {
+  font-size: clamp(1.125rem, 1.6vw, 1.3125rem);
+  line-height: 1.45;
+  color: var(--nanquim);
+  max-width: 54ch;
+}
+
+.trail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2);
+  font-family: var(--f-rotulo);
+  font-stretch: 100%;
+  font-weight: 600;
+  font-size: 0.8125rem;
+  color: var(--ultramar);
+}
+
+.trail li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+}
+
+.next {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s3) var(--s5);
+  margin-top: var(--s1);
+}
+
+.nextList {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--s1) var(--s4);
+}
+
+.nextLabel {
+  color: var(--ardosia);
+  font-size: 0.6875rem;
+}
+
+.nextLink {
+  min-height: 32px;
+  color: var(--ultramar);
+  font-family: var(--f-texto);
+  font-style: italic;
+  font-size: 1.0625rem;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+.nextLink:hover {
+  text-decoration-color: var(--sinal);
+}
+
+/* ───────── Índice de rotas (sumário de caderno técnico) ───────── */
+
+.routes {
+  display: grid;
+  gap: var(--s3);
+}
+
+.routesLabel {
+  color: var(--ardosia);
+}
+
+.routeList {
+  border-top: 1px solid var(--fio-forte);
+}
+
+.route {
+  display: grid;
+  grid-template-columns: auto minmax(0, auto) minmax(16px, 1fr) auto;
+  align-items: baseline;
+  gap: var(--s3);
+  width: 100%;
+  min-height: 48px;
+  padding: var(--s3) var(--s1);
+  border-bottom: 1px solid var(--fio);
+  text-align: left;
+  transition: background-color 0.18s var(--ease-out);
+}
+
+.route:hover,
+.route:focus-visible {
+  background: rgba(211, 221, 245, 0.55);
+}
+
+.route:disabled {
+  opacity: 0.6;
+}
+
+.routeNum {
+  color: var(--ardosia);
+}
+
+.routeQuery {
+  font-family: var(--f-texto);
+  font-style: italic;
+  font-size: 1.125rem;
+  line-height: 1.3;
+  color: var(--nanquim);
+}
+
+.route:hover .routeQuery,
+.route:focus-visible .routeQuery {
+  color: var(--ultramar);
+}
+
+.routeLeader {
+  align-self: end;
+  margin-bottom: 0.3em;
+  border-bottom: 2px dotted var(--fio-forte);
+  transition: border-color 0.18s var(--ease-out);
+}
+
+.route:hover .routeLeader,
+.route:focus-visible .routeLeader {
+  border-color: var(--sinal);
+}
+
+.routeDest {
+  color: var(--ultramar);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.privacy {
+  display: flex;
+  gap: var(--s2);
+  margin-top: var(--s2);
+  max-width: 60ch;
+  color: var(--ardosia);
+  font-size: 0.9375rem;
+}
+
+@media (max-width: 479px) {
+  /* 17 px: cabe o exemplo inteiro em 320 px e o iPhone não dá zoom (acima de 16 px). */
+  .input {
+    font-size: 1.0625rem;
+  }
+}
+
+@media (max-width: 639px) {
+  .field {
+    flex-wrap: wrap;
+  }
+  .input {
+    flex-basis: 100%;
+  }
+  .submit {
+    align-self: flex-start;
+    margin-bottom: var(--s2);
+  }
+  .fieldRule {
+    bottom: auto;
+    top: 56px;
+  }
+  .route {
+    grid-template-columns: auto minmax(0, 1fr);
+    row-gap: var(--s1);
+  }
+  .routeLeader {
+    display: none;
+  }
+  .routeDest {
+    grid-column: 2;
+    white-space: normal;
+  }
+}
+
+/* ───────── Mostrador de rotas ───────── */
+
+.dialWrap {
+  display: grid;
+  justify-items: center;
+  gap: var(--s3);
+  align-self: start;
+}
+
+.dial {
+  position: relative;
+  width: min(100%, 440px);
+  aspect-ratio: 1;
+}
+
+.dialLayer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.dialLayer svg {
+  width: 100%;
+  height: 100%;
+}
+
+.dialOuter {
+  fill: none;
+  stroke: var(--fio);
+  stroke-width: 1;
+}
+
+.dialRing {
+  fill: rgba(238, 242, 250, 0.7);
+  stroke: var(--ultramar);
+  stroke-width: 1.5;
+}
+
+.tickMajor {
+  stroke: var(--ultramar);
+  stroke-width: 1.5;
+}
+
+.tickMinor {
+  stroke: var(--fio-forte);
+  stroke-width: 1;
+}
+
+.dialArc {
+  fill: none;
+  stroke: var(--fio-forte);
+  stroke-width: 1;
+  stroke-dasharray: 2 5;
+}
+
+.dialStop {
+  pointer-events: visiblePainted;
+  cursor: pointer;
+}
+
+.dialHit {
+  fill: transparent;
+}
+
+.dialDot {
+  fill: var(--porcelana);
+  stroke: var(--ultramar);
+  stroke-width: 1.5;
+  transition: r 0.25s var(--ease-out), fill 0.25s var(--ease-out);
+}
+
+.dialStop[data-active="true"] .dialDot {
+  fill: var(--sinal);
+  stroke: var(--sinal);
+}
+
+.dialNum {
+  font-family: var(--f-mono);
+  font-size: 10px;
+  fill: var(--ardosia);
+}
+
+.dialName {
+  font-family: var(--f-rotulo);
+  font-stretch: 112%;
+  font-weight: 700;
+  font-size: 11.5px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  fill: var(--nanquim);
+}
+
+.dialStop[data-active="true"] .dialName {
+  fill: var(--ultramar);
+}
+
+.dialStop:hover .dialName {
+  fill: var(--ultramar);
+  text-decoration: underline;
+}
+
+.needleLine {
+  stroke: var(--sinal);
+  stroke-width: 2;
+}
+
+.needleTip {
+  fill: var(--sinal);
+}
+
+.hub {
+  fill: var(--porcelana);
+  stroke: var(--ultramar);
+  stroke-width: 1.5;
+}
+
+.pin {
+  fill: var(--sinal);
+}
+
+.hubLabel {
+  font-family: var(--f-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.04em;
+  fill: var(--ardosia);
+}
+
+.hubValue {
+  font-family: var(--f-rotulo);
+  font-stretch: 125%;
+  font-weight: 800;
+  font-size: 19px;
+  fill: var(--ultramar);
+}
+
+.dialCaption {
+  color: var(--ardosia);
+}
+
+/* ───────── Nota do guia no destino ───────── */
+
+.note {
+  overflow: hidden;
+  outline: none;
+}
+
+.note:focus-visible .noteInner {
+  outline: 2px solid var(--sinal);
+  outline-offset: -2px;
+}
+
+.noteInner {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--s4);
+  align-items: start;
+  margin-bottom: var(--s5);
+  padding: var(--s4) var(--s4) var(--s4) var(--s4);
+  background: var(--porcelana-funda);
+  border-top: 2px solid var(--sinal);
+}
+
+.noteBalloon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 1.5px solid var(--sinal);
+  border-radius: 50%;
+  color: var(--sinal-texto);
+  font-family: var(--f-rotulo);
+  font-stretch: 125%;
+  font-weight: 800;
+  font-size: 0.8125rem;
+}
+
+.noteBody {
+  display: grid;
+  gap: var(--s2);
+  min-width: 0;
+}
+
+.noteHead {
+  color: var(--sinal-texto);
+}
+
+.noteText {
+  color: var(--nanquim);
+  font-size: 1.0625rem;
+  max-width: 64ch;
+}
+
+.noteActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2) var(--s5);
+}
+
+.noteBack {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  min-height: 36px;
+  color: var(--ultramar);
+  font-family: var(--f-rotulo);
+  font-stretch: 112%;
+  font-weight: 700;
+  font-size: 0.75rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+.noteBack:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.noteClose {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin: -8px -8px 0 0;
+  color: var(--ardosia);
+}
+
+.noteClose:hover {
+  color: var(--nanquim);
+}
+
+/* Nota sobre a placa de cianótipo */
+.note[data-tone="placa"] .noteInner {
+  background: var(--cianotipo-fundo);
+  border-top-color: var(--sinal-placa);
+}
+.note[data-tone="placa"] .noteBalloon {
+  border-color: var(--sinal-placa);
+  color: var(--sinal-placa);
+}
+.note[data-tone="placa"] .noteHead {
+  color: var(--sinal-placa);
+}
+.note[data-tone="placa"] .noteText {
+  color: var(--porcelana);
+}
+.note[data-tone="placa"] .noteBack {
+  color: var(--porcelana);
+}
+.note[data-tone="placa"] .noteClose {
+  color: var(--gelo);
+}
+
+@media (max-width: 479px) {
+  .noteInner {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .noteBalloon {
+    display: none;
+  }
+}

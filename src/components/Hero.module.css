@@ -1,0 +1,204 @@
+.hero {
+  position: relative;
+  padding-top: clamp(16px, 2.6vw, 32px);
+}
+
+.sheet {
+  position: relative;
+  display: grid;
+  gap: clamp(20px, 3vw, 36px);
+  padding: clamp(18px, 3.2vw, 44px);
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--s2) var(--s4);
+  color: var(--ardosia);
+}
+
+.mast {
+  display: flex;
+  align-items: baseline;
+}
+
+.name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--s2) var(--s3);
+}
+
+.nameText {
+  font-family: var(--f-rotulo);
+  font-stretch: 125%;
+  font-weight: 800;
+  font-size: clamp(1.05rem, 2.2vw, 1.6rem);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--ultramar);
+  line-height: 1.1;
+}
+
+.alias {
+  color: var(--sinal-texto);
+  font-size: 0.8125rem;
+}
+
+/* Celular: manchete, guia, depois o carimbo. Computador: o carimbo sobe para o lado da manchete. */
+@media (min-width: 1024px) {
+  .sheet {
+    grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+    column-gap: var(--s7);
+  }
+  .meta,
+  .mast,
+  .console,
+  .skip {
+    grid-column: 1 / -1;
+  }
+  .headline {
+    grid-column: 1;
+    grid-row: 3;
+  }
+  .aside {
+    grid-column: 2;
+    grid-row: 3;
+    align-self: end;
+  }
+  .console {
+    grid-row: 4;
+  }
+  .skip {
+    grid-row: 5;
+  }
+}
+
+.headline {
+  font-family: var(--f-texto);
+  font-weight: 350;
+  font-size: clamp(2.375rem, 4.3vw, 4rem);
+  line-height: 1;
+  letter-spacing: -0.022em;
+  color: var(--nanquim);
+}
+
+.line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.06em;
+}
+
+.lineInner {
+  display: block;
+}
+
+.headline em {
+  font-style: italic;
+  color: var(--ultramar);
+}
+
+.aside {
+  display: grid;
+  gap: var(--s5);
+  padding-bottom: 0.4em;
+}
+
+.support {
+  color: var(--ardosia);
+  max-width: 44ch;
+}
+
+/* Carimbo: o bloco de identificação do canto da prancha. */
+.stamp {
+  margin: 0;
+  border: 1px solid var(--ultramar);
+  background: rgba(238, 242, 250, 0.85);
+}
+
+.stampRow {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  align-items: center;
+  min-height: 40px;
+  border-bottom: 1px solid var(--fio-forte);
+}
+
+.stampRow:last-child {
+  border-bottom: 0;
+}
+
+.stampRow dt {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  padding: var(--s2) var(--s3);
+  border-right: 1px solid var(--fio-forte);
+  color: var(--ardosia);
+  font-size: 0.6875rem;
+}
+
+.stampRow dd {
+  margin: 0;
+  padding: var(--s2) var(--s3);
+  font-family: var(--f-rotulo);
+  font-stretch: 100%;
+  font-weight: 600;
+  font-size: 0.9375rem;
+  line-height: 1.3;
+  color: var(--nanquim);
+}
+
+.stampLink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s1);
+  min-height: 32px;
+  color: var(--ultramar);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+}
+
+.stampLink:hover {
+  text-decoration-color: var(--sinal);
+}
+
+.console {
+  display: grid;
+  gap: var(--s7);
+  padding-top: var(--s2);
+}
+
+.dialCol {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .console {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: var(--s8);
+    align-items: start;
+  }
+  .dialCol {
+    display: block;
+    position: sticky;
+    top: calc(var(--header-h) + 24px);
+  }
+}
+
+.skip {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  min-height: 44px;
+  color: var(--ultramar);
+  text-decoration: none;
+}
+
+.skip:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}

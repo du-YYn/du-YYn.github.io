@@ -1,0 +1,268 @@
+/* Cabeçalho grudado no topo: ocupa espaço no fluxo, não flutua por cima da página. */
+.header {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-header);
+}
+
+.bar {
+  position: relative;
+  background: var(--porcelana);
+  border-bottom: 1px solid var(--fio-forte);
+}
+
+.inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s4);
+  min-height: 64px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  min-height: 44px;
+  color: var(--ultramar);
+  text-decoration: none;
+}
+
+.brandText {
+  font-family: var(--f-rotulo);
+  font-stretch: 125%;
+  font-weight: 800;
+  font-size: 1rem;
+  letter-spacing: 0.01em;
+}
+
+.nav {
+  display: none;
+}
+
+.navList {
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 2vw, 28px);
+}
+
+.navLink {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  min-height: 44px;
+  padding-top: 15px;
+  color: var(--nanquim);
+  font-family: var(--f-rotulo);
+  font-stretch: 112%;
+  font-weight: 700;
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+.navLink:hover {
+  color: var(--ultramar);
+}
+
+.navNum {
+  color: var(--ardosia);
+  font-size: 0.625rem;
+}
+
+.navMark {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 8px;
+  height: 2px;
+  background: var(--ultramar);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+}
+
+.ask {
+  min-height: 44px;
+  padding: 0 var(--s2);
+  color: var(--ultramar);
+  font-family: var(--f-rotulo);
+  font-stretch: 112%;
+  font-weight: 700;
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  text-decoration-thickness: 1px;
+}
+
+.ask:hover {
+  text-decoration-color: var(--sinal);
+}
+
+.linkedin {
+  min-height: 40px;
+  padding: 0 var(--s4);
+}
+
+.menuButton {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  min-height: 44px;
+  padding: 0 var(--s2);
+  color: var(--nanquim);
+  font-family: var(--f-rotulo);
+  font-stretch: 112%;
+  font-weight: 700;
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.menuIcon {
+  position: relative;
+  display: inline-block;
+  width: 18px;
+  height: 10px;
+}
+
+.menuIcon span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: currentColor;
+  transition: transform 0.2s var(--ease-out), top 0.2s var(--ease-out);
+}
+
+.menuIcon span:first-child {
+  top: 0;
+}
+
+.menuIcon span:last-child {
+  top: 8px;
+}
+
+.menuIcon[data-open="true"] span:first-child {
+  top: 4px;
+  transform: rotate(45deg);
+}
+
+.menuIcon[data-open="true"] span:last-child {
+  top: 4px;
+  transform: rotate(-45deg);
+}
+
+/* Régua de rolagem */
+.ruler {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+}
+
+.rulerFill {
+  position: absolute;
+  inset: 0;
+  background: var(--ultramar);
+  transform-origin: left center;
+}
+
+.rulerTick {
+  position: absolute;
+  bottom: 0;
+  width: 1px;
+  height: 7px;
+  margin-left: -0.5px;
+  background: var(--ultramar);
+}
+
+.rulerTick:first-of-type {
+  margin-left: 0;
+}
+
+.rulerTick:last-child {
+  margin-left: -1px;
+}
+
+/* Índice do celular: abre logo abaixo da barra, só quando a pessoa pede. */
+.menu {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  z-index: var(--z-menu);
+  background: var(--porcelana);
+  border-bottom: 2px solid var(--ultramar);
+  padding-block: var(--s2) var(--s4);
+}
+
+.menuLink {
+  display: flex;
+  align-items: center;
+  gap: var(--s4);
+  min-height: 52px;
+  border-bottom: 1px solid var(--fio);
+  color: var(--nanquim);
+  font-family: var(--f-rotulo);
+  font-stretch: 112%;
+  font-weight: 700;
+  font-size: 0.9375rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+.menuLink .mono,
+.menuLink :global(.mono) {
+  color: var(--ardosia);
+  min-width: 48px;
+}
+
+.menuLink[aria-current="location"] {
+  color: var(--ultramar);
+}
+
+@media (max-width: 899px) {
+  .inner {
+    min-height: 56px;
+  }
+  .linkedin {
+    display: none;
+  }
+}
+
+@media (max-width: 359px) {
+  .brandText {
+    display: none;
+  }
+}
+
+@media (min-width: 900px) {
+  .nav {
+    display: block;
+  }
+  .menuButton {
+    display: none;
+  }
+  .menu {
+    display: none;
+  }
+}
+
+@media (min-width: 900px) and (max-width: 1099px) {
+  .ask {
+    display: none;
+  }
+  .navNum {
+    display: none;
+  }
+}
