@@ -19,6 +19,7 @@ const REWRITES = [
 
 // Hashes SHA-256 de trechos que não podem aparecer no site.
 const BANNED_HASHES = new Set([
+  "31ae62d977fa41f8c3316d04943fcdd11a009e57f81cf673550bb8461437e613",
   "aa247d145514b3eeb1215247d372caa1142b09b1f6f233544fee1fbaaa497c89",
   "eb5c4726a9d4c8a7694f78d7023b03aae65a5ab9ae57737779f76b1acf7849f2",
   "2ba706128c4df3b0de28b950aa3e972d2365142439464e803735cf2e32a14af5",

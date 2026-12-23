@@ -4,7 +4,7 @@ export const site = {
   url: "https://du-yyn.github.io",
   name: "Giovane Almeida",
   alias: "duYn",
-  role: "RevOps / GTM Engineer Junior na Payfy",
+  role: "RevOps / GTM Engineer Junior",
   title: "Giovane Almeida (duYn) · GTM Engineering, RevOps e IA aplicada",
   description:
     "Engenharia de software, automação e IA aplicadas a Go-To-Market: CRM próprio, fluxos no n8n, WhatsApp, conversões de anúncios e agentes de IA operando sobre os dados.",
@@ -57,12 +57,12 @@ export const hero = {
     "Construo o CRM, as integrações e os fluxos que o time comercial usa todo dia, com agentes de IA operando sobre os mesmos dados.",
   stamp: [
     { label: "Cargo", value: "RevOps / GTM Engineer Junior" },
-    { label: "Empresa", value: "Payfy" },
+    { label: "Atuação", value: "CRM e automações" },
     { label: "Foco", value: "GTM, automação e IA" },
   ],
   guideLabel: "Guia de IA",
   guideHint: "Pergunte em português. A resposta aparece aqui e a página vai até o lugar certo.",
-  placeholder: "Ex.: como funciona o CRM da Payfy?",
+  placeholder: "Ex.: como funciona o CRM interno?",
   privacy: "Roda no seu navegador, sobre o conteúdo deste site. Sem chave de API, sem servidor: o que você digita não sai daqui.",
   routesLabel: "Rotas prontas",
   skip: "Ir direto aos cases",
@@ -71,10 +71,10 @@ export const hero = {
 export const trajectory = {
   heading: "Engenharia de software levada para o GTM.",
   text: [
-    "Trabalho entre a operação comercial e a engenharia. Na Payfy, construo e mantenho o sistema que o time de vendas usa no dia a dia.",
+    "Trabalho entre a operação comercial e a engenharia. Construo e mantenho o sistema que o time de vendas usa no dia a dia.",
     "Levo para o GTM o que a engenharia faz bem: testes, revisão de código, integração contínua e segurança desde o primeiro commit. O curso de Ciência da Computação corre junto, e o que aprendo nele volta para o código.",
   ],
-  award: { title: "1º lugar no Desafio Modo IA da Payfy", detail: "Categoria IA Aplicada" },
+  award: { title: "1º lugar no Desafio Modo IA", detail: "Categoria IA Aplicada" },
   education: { title: "Ciência da Computação", detail: "Cruzeiro do Sul Virtual, 2025 a 2029" },
   certifications: [
     { issuer: "Anthropic", items: ["Claude Cowork", "AI Fluency", "Claude 101"] },

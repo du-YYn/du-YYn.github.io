@@ -151,7 +151,7 @@ const LEX = {
     salario: 4, "quanto ganha": 4, ganha: 3, cliente: 2, "qual o cliente": 4, remuneracao: 4, faturamento: 4, receita: 3, "quanto fatura": 4, "quantos lead": 4,
     "quantos cliente": 4, "numero de lead": 4, mql: 4, "nome do cliente": 4, "nomes do cliente": 4, "qual cliente": 4,
     "quem e o cliente": 4, "quais cliente": 3, colega: 3, chefe: 3, gestor: 2, senha: 4, credencial: 4, ip: 3,
-    "dominio interno": 4, incidente: 4, "dado interno": 4, "numeros da payfy": 4, "numeros interno": 4,
+    "dominio interno": 4, incidente: 4, "dado interno": 4, "numeros interno": 4,
   },
   contato: {
     contato: 3, contatar: 3, "entrar em contato": 4, "falar com": 3, conversar: 3, chamar: 2, "me chama": 3, mensagem: 1,
@@ -199,7 +199,7 @@ const LEX = {
 
 const CASE_LEX: Record<CaseId, Lexicon> = {
   "case-01": {
-    crm: 4, "crm interno": 5, "erp interno": 5, payfy: 3, mcp: 4, "servidor mcp": 5, hubspot: 4, "lead scoring": 2,
+    crm: 4, "crm interno": 5, "erp interno": 5, mcp: 4, "servidor mcp": 5, hubspot: 4, "lead scoring": 2,
     pipeline: 1, closer: 3, outbound: 2, rbac: 2, mfa: 2, rls: 2, twilio: 3, ligacao: 3, sla: 3, pr: 2, "pull request": 2,
     erp: 1, whatsapp: 2, waha: 4, evolution: 4,
   },
@@ -374,7 +374,7 @@ const list = (items: string[]) => listFormat.format(items);
 
 const CASE_SUMMARY: Record<CaseId, string> = {
   "case-01":
-    "É o sistema próprio da operação de GTM da Payfy: pipelines de Inbound, Outbound e Closer, lead scoring de 0 a 100, WhatsApp, Twilio e conversões server-side, com um servidor MCP para a IA operar sobre os mesmos dados.",
+    "É o sistema próprio de uma operação de GTM: pipelines de Inbound, Outbound e Closer, lead scoring de 0 a 100, WhatsApp, Twilio e conversões server-side, com um servidor MCP para a IA operar sobre os mesmos dados.",
   "case-02":
     "Fluxos no n8n que levam o lead da captura à qualificação, abrem o atendimento no WhatsApp e devolvem a conversão para Google Ads e Meta, com etapas de IA no caminho.",
   "case-03": "Uma plataforma sob medida que junta comercial, estoque e financeiro sobre um único PostgreSQL.",
@@ -441,7 +441,7 @@ export function sectionOfAction(action: GuideAction): SectionId {
 /* ───────────────────────── Atalhos ───────────────────────── */
 
 export const quickChips: GuideSuggestion[] = [
-  { label: "CRM da Payfy", query: "Como funciona o CRM da Payfy?" },
+  { label: "CRM interno", query: "Como funciona o CRM interno?" },
   { label: "Projetos com IA", query: "Quais projetos usam IA?" },
   { label: "Rodar simulação GTM", query: "Roda uma simulação GTM" },
   { label: "App mobile", query: "Me mostra o app mobile" },
@@ -637,13 +637,13 @@ function decide(a: Analysis, memory: GuideMemory): GuideReply {
     };
     const asked = Object.values(topics).filter(Boolean).length;
     let text =
-      "Hoje ele é RevOps / GTM Engineer Junior na Payfy, cursa Ciência da Computação na Cruzeiro do Sul Virtual, de 2025 a 2029, e ficou em 1º lugar no Desafio Modo IA da Payfy, na categoria IA Aplicada.";
+      "Hoje ele é RevOps / GTM Engineer Junior, cursa Ciência da Computação na Cruzeiro do Sul Virtual, de 2025 a 2029, e ficou em 1º lugar no Desafio Modo IA, na categoria IA Aplicada.";
     if (asked === 1 && topics.certificacoes) {
       text = "Certificações: Anthropic (Claude Cowork, AI Fluency e Claude 101), RD Station e Make.";
     } else if (asked === 1 && topics.premio) {
-      text = "Ele ficou em 1º lugar no Desafio Modo IA da Payfy, na categoria IA Aplicada.";
+      text = "Ele ficou em 1º lugar no Desafio Modo IA, na categoria IA Aplicada.";
     } else if (asked === 1 && topics.formacao) {
-      text = "Ele cursa Ciência da Computação na Cruzeiro do Sul Virtual, de 2025 a 2029, em paralelo ao trabalho na Payfy.";
+      text = "Ele cursa Ciência da Computação na Cruzeiro do Sul Virtual, de 2025 a 2029, em paralelo ao trabalho.";
     }
     return {
       intent: "trajetoria",
@@ -657,7 +657,7 @@ function decide(a: Analysis, memory: GuideMemory): GuideReply {
     const toGuide = a.text.includes(" quem e voce ");
     return {
       intent: "sobre",
-      text: `${toGuide ? "Sou o guia local deste portfólio. Quem está por trás é Giovane Almeida, o duYn," : "Giovane Almeida, o duYn, é"} RevOps / GTM Engineer Junior na Payfy. Trabalha entre a operação comercial e a engenharia: CRM, integrações, automações e agentes de IA para o time de vendas.`,
+      text: `${toGuide ? "Sou o guia local deste portfólio. Quem está por trás é Giovane Almeida, o duYn," : "Giovane Almeida, o duYn, é"} RevOps / GTM Engineer Junior. Trabalha entre a operação comercial e a engenharia: CRM, integrações, automações e agentes de IA para o time de vendas.`,
       actions: [{ type: "goTo", section: "trajetoria" }],
       suggestions: [S.crm, S.traj, S.contato],
     };

@@ -11,8 +11,8 @@ export const cases: CaseStudy[] = [
     number: "01",
     title: "CRM/ERP interno de GTM e servidor MCP",
     short: "CRM/ERP e MCP",
-    tagline: "O sistema próprio da operação de GTM da Payfy, com IA operando sobre os mesmos dados.",
-    context: "Payfy · RevOps / GTM Engineer",
+    tagline: "O sistema próprio de uma operação de GTM, com IA operando sobre os mesmos dados.",
+    context: "RevOps / GTM Engineer",
     usesAI: true,
     featured: true,
     overview: {
