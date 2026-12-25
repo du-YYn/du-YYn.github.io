@@ -165,6 +165,15 @@
   text-decoration-color: var(--sinal);
 }
 
+.stampLink svg,
+.skip svg {
+  transition: transform var(--t-micro) var(--ease-out);
+}
+
+.stampLink:hover svg {
+  transform: translate(1.5px, -1.5px);
+}
+
 .console {
   display: grid;
   gap: var(--s7);
@@ -201,4 +210,22 @@
 .skip:hover {
   text-decoration: underline;
   text-underline-offset: 4px;
+}
+
+/* A seta aponta o caminho: desce um pouco no hover e afunda no toque. */
+.skip:hover svg {
+  transform: translateY(2px);
+}
+
+.skip:active svg {
+  transform: translateY(4px);
+  transition-duration: 60ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stampLink:hover svg,
+  .skip:hover svg,
+  .skip:active svg {
+    transform: none;
+  }
 }

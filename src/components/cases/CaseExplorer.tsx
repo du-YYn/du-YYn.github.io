@@ -1,13 +1,15 @@
 "use client";
 
-import { AnimatePresence, motion } from "motion/react";
-import { Fragment } from "react";
+import { motion } from "motion/react";
+import { Fragment, useState } from "react";
 import { caseTabs, cases, casesSection, getCase } from "@/content/cases";
 import type { CaseId, CaseStudy, CaseTab, ImpactStat } from "@/content/types";
+import { EASE_OUT, REVEAL, SPRING_MICRO, isHydrated } from "@/lib/motion";
 import { handleTabKeys } from "@/lib/tabs";
 import { usePortfolioController } from "../PortfolioController";
 import { GuideNoteSlot } from "../guide/GuideNote";
 import { SectionHead } from "../ui/SectionHead";
+import { CountUp, hasCounted } from "../ui/CountUp";
 import { TargetMarks } from "../ui/Marks";
 import { ArchitectureDiagram } from "./ArchitectureDiagram";
 import styles from "./Cases.module.css";
@@ -15,7 +17,12 @@ import styles from "./Cases.module.css";
 const CASE_IDS = cases.map((c) => c.id);
 const TAB_IDS = caseTabs.map((t) => t.id);
 const selectorDomId = (id: CaseId) => `seletor-${id}`;
-const EASE = [0.22, 1, 0.36, 1] as const;
+/**
+ * Troca frequente (case, aba): a folha antiga sai na hora (sem animação de saída) e a nova aparece já
+ * quase opaca e só assenta 4 px em 160 ms. Nada espera nada.
+ */
+const SWAP_IN = { opacity: 0.4, y: 4 };
+const SWAP = { duration: 0.16, ease: EASE_OUT } as const;
 
 export function CaseExplorer() {
   const { activeCase, caseTab, markedCases, selectCase, selectCaseTab } = usePortfolioController();
@@ -62,19 +69,20 @@ export function CaseExplorer() {
                   data-marked={marked ? "true" : undefined}
                   onClick={() => selectCase(c.id)}
                   onKeyDown={(e) => handleTabKeys(e, CASE_IDS, activeCase, selectCase, selectorDomId)}
+                  {...REVEAL}
                   initial={{ opacity: 0, y: 10 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
-                  transition={{ duration: 0.45, delay: i * 0.06, ease: EASE }}
+                  transition={{ duration: 0.28, delay: i * 0.04, ease: EASE_OUT }}
                 >
                   <span className={styles.ball}>
-                    {selected && <motion.span layoutId="case-ball" className={styles.ballFill} transition={{ type: "spring", stiffness: 400, damping: 36 }} />}
+                    {selected && <motion.span layoutId="case-ball" className={styles.ballFill} transition={SPRING_MICRO} />}
                     {marked && (
                       <motion.span
                         className={styles.ballMark}
                         initial={{ opacity: 0, scale: 1.3 }}
                         animate={{ opacity: 1, scale: 1 }}
-                        transition={{ duration: 0.5, delay: 0.5 + i * 0.08, ease: EASE }}
+                        transition={{ duration: 0.3, delay: 0.45 + i * 0.05, ease: EASE_OUT }}
                       />
                     )}
                     <span className={styles.ballNum}>{c.number}</span>
@@ -86,46 +94,44 @@ export function CaseExplorer() {
             })}
           </div>
 
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.article
-              key={study.id}
-              id="case-folha"
-              role="tabpanel"
-              aria-labelledby={selectorDomId(study.id)}
-              className={styles.sheet}
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8, transition: { duration: 0.16 } }}
-              transition={{ duration: 0.42, ease: EASE }}
-            >
-              <CaseHeader study={study} />
-              <CaseTabs study={study} tab={caseTab} onSelect={selectCaseTab} />
-              <footer className={styles.sheetFoot}>
-                <button type="button" className={styles.footLink} onClick={() => selectCase(prev.id)}>
-                  <span aria-hidden="true" className={styles.footArrow}>
-                    <svg width="16" height="16" viewBox="0 0 16 16">
-                      <path d="M13.5 8h-11M7 3.5L2.5 8 7 12.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
-                    </svg>
-                  </span>
-                  <span>
-                    <span className="mono">Case {prev.number}</span>
-                    <span className={styles.footTitle}>{prev.short}</span>
-                  </span>
-                </button>
-                <button type="button" className={`${styles.footLink} ${styles.footNext}`} onClick={() => selectCase(next.id)}>
-                  <span>
-                    <span className="mono">Case {next.number}</span>
-                    <span className={styles.footTitle}>{next.short}</span>
-                  </span>
-                  <span aria-hidden="true" className={styles.footArrow}>
-                    <svg width="16" height="16" viewBox="0 0 16 16">
-                      <path d="M2.5 8h11M9 3.5L13.5 8 9 12.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
-                    </svg>
-                  </span>
-                </button>
-              </footer>
-            </motion.article>
-          </AnimatePresence>
+          {/* Na hidratação a folha já nasce assentada; depois, cada troca de case faz o assentamento curto. */}
+          <motion.article
+            key={study.id}
+            id="case-folha"
+            role="tabpanel"
+            aria-labelledby={selectorDomId(study.id)}
+            className={styles.sheet}
+            initial={isHydrated() ? SWAP_IN : false}
+            animate={{ opacity: 1, y: 0 }}
+            transition={SWAP}
+          >
+            <CaseHeader study={study} />
+            <CaseTabs study={study} tab={caseTab} onSelect={selectCaseTab} />
+            <footer className={styles.sheetFoot}>
+              <button type="button" className={`${styles.footLink} ${styles.footPrev}`} onClick={() => selectCase(prev.id)}>
+                <span aria-hidden="true" className={styles.footArrow}>
+                  <svg width="16" height="16" viewBox="0 0 16 16">
+                    <path d="M13.5 8h-11M7 3.5L2.5 8 7 12.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
+                  </svg>
+                </span>
+                <span>
+                  <span className="mono">Case {prev.number}</span>
+                  <span className={styles.footTitle}>{prev.short}</span>
+                </span>
+              </button>
+              <button type="button" className={`${styles.footLink} ${styles.footNext}`} onClick={() => selectCase(next.id)}>
+                <span>
+                  <span className="mono">Case {next.number}</span>
+                  <span className={styles.footTitle}>{next.short}</span>
+                </span>
+                <span aria-hidden="true" className={styles.footArrow}>
+                  <svg width="16" height="16" viewBox="0 0 16 16">
+                    <path d="M2.5 8h11M9 3.5L13.5 8 9 12.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
+                  </svg>
+                </span>
+              </button>
+            </footer>
+          </motion.article>
         </div>
       </div>
     </section>
@@ -163,6 +169,8 @@ function CaseHeader({ study }: { study: CaseStudy }) {
 
 function CaseTabs({ study, tab, onSelect }: { study: CaseStudy; tab: CaseTab; onSelect: (t: CaseTab) => void }) {
   const domId = (t: CaseTab) => `${study.id}-aba-${t}`;
+  // A aba com que a folha nasceu não anima (a folha inteira já assenta); as trocas seguintes, sim.
+  const [firstTab] = useState(tab);
   return (
     <div className={styles.tabsBlock}>
       <div role="tablist" aria-label={`Detalhes do case ${study.number}`} className={styles.tabs}>
@@ -183,26 +191,18 @@ function CaseTabs({ study, tab, onSelect }: { study: CaseStudy; tab: CaseTab; on
             >
               <span className={`mono ${styles.tabNum}`}>{String.fromCharCode(65 + i)}</span>
               {t.label}
-              {selected && <motion.span layoutId={`aba-${study.id}`} className={styles.tabMark} transition={{ type: "spring", stiffness: 420, damping: 38 }} />}
+              {selected && <motion.span layoutId={`aba-${study.id}`} className={styles.tabMark} transition={SPRING_MICRO} />}
             </button>
           );
         })}
       </div>
 
       <div id={`${study.id}-painel`} role="tabpanel" aria-labelledby={domId(tab)} className={styles.tabPanel}>
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.div
-            key={tab}
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6, transition: { duration: 0.12 } }}
-            transition={{ duration: 0.3, ease: EASE }}
-          >
-            {tab === "visao" && <Overview study={study} />}
-            {tab === "arquitetura" && <ArchitectureDiagram study={study} />}
-            {tab === "stack" && <BillOfMaterials study={study} />}
-          </motion.div>
-        </AnimatePresence>
+        <motion.div key={tab} initial={tab === firstTab ? false : SWAP_IN} animate={{ opacity: 1, y: 0 }} transition={SWAP}>
+          {tab === "visao" && <Overview study={study} />}
+          {tab === "arquitetura" && <ArchitectureDiagram study={study} />}
+          {tab === "stack" && <BillOfMaterials study={study} />}
+        </motion.div>
       </div>
     </div>
   );
@@ -233,8 +233,8 @@ function Overview({ study }: { study: CaseStudy }) {
         <p className={`rotulo ${styles.colLabel}`}>Impacto</p>
         {stats && stats.length > 0 && (
           <div className={styles.stats}>
-            {stats.map((s) => (
-              <Dimension key={s.label} stat={s} />
+            {stats.map((s, i) => (
+              <Dimension key={s.label} stat={s} delay={i * 160} />
             ))}
           </div>
         )}
@@ -248,9 +248,14 @@ function Overview({ study }: { study: CaseStudy }) {
   );
 }
 
-/** Número medido desenhado como cota: o valor sobre uma linha com setas nas duas pontas. */
-function Dimension({ stat }: { stat: ImpactStat }) {
+/**
+ * Número medido desenhado como cota: o valor sobre uma linha com setas nas duas pontas.
+ * Ao entrar na tela, cada número conta até o valor real (uma vez por visita) e a linha de cota se estende.
+ * O valor final está no HTML; o leitor de tela lê a frase completa (`spoken`).
+ */
+function Dimension({ stat, delay }: { stat: ImpactStat; delay: number }) {
   const parts = stat.figure.split("→").map((p) => p.trim());
+  const lineId = `${stat.label}-0`;
   return (
     <figure className={styles.cota}>
       <p className={styles.cotaFig}>
@@ -262,14 +267,26 @@ function Dimension({ stat }: { stat: ImpactStat }) {
                 <path d="M1 8h19M14 2.5L20 8l-6 5.5" fill="none" stroke="currentColor" strokeWidth="2" />
               </svg>
             )}
-            <span aria-hidden="true">{p}</span>
+            <span aria-hidden="true">
+              <CountUp text={p} id={`${stat.label}-${i}`} delay={delay + i * 220} />
+            </span>
           </Fragment>
         ))}
       </p>
-      <svg className={styles.cotaLine} viewBox="0 0 200 10" preserveAspectRatio="none" aria-hidden="true">
+      <motion.svg
+        className={styles.cotaLine}
+        viewBox="0 0 200 10"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+        {...REVEAL}
+        initial={hasCounted(lineId) ? false : { scaleX: 0 }}
+        whileInView={{ scaleX: 1 }}
+        viewport={{ once: true, amount: 0.6 }}
+        transition={{ duration: 0.5, delay: delay / 1000, ease: EASE_OUT }}
+      >
         <path d="M0 1v8M200 1v8M1 5h198" />
         <path d="M1 5l7-3.5v7zM199 5l-7-3.5v7z" className={styles.cotaHead} />
-      </svg>
+      </motion.svg>
       <figcaption className={styles.cotaCaption}>{stat.label}</figcaption>
     </figure>
   );
@@ -297,9 +314,10 @@ function BillOfMaterials({ study }: { study: CaseStudy }) {
         {study.stack.map((g, i) => (
           <motion.tr
             key={g.group}
-            initial={{ opacity: 0, x: -8 }}
+            {...REVEAL}
+            initial={{ opacity: 0, x: -6 }}
             animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.3, delay: i * 0.06 }}
+            transition={{ duration: 0.2, delay: i * 0.03, ease: EASE_OUT }}
           >
             <td className={`mono ${styles.bomItem}`}>{String(i + 1).padStart(2, "0")}</td>
             <th scope="row" className={styles.bomGroup}>

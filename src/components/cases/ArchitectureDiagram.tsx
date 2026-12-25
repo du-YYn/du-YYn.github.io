@@ -1,8 +1,9 @@
 "use client";
 
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import { useId, useState } from "react";
 import type { ArchEdge, ArchNode, CaseStudy, NodeKind } from "@/content/types";
+import { EASE_OUT } from "@/lib/motion";
 import { useMediaQuery } from "@/lib/useMediaQuery";
 import styles from "./Diagram.module.css";
 
@@ -174,9 +175,10 @@ export function ArchitectureDiagram({ study }: { study: CaseStudy }) {
                   data-active={active ? "true" : undefined}
                   markerEnd={flow ? `url(#${uid}-${active ? "seta-ativa" : "seta"})` : undefined}
                   // O tracejado da ligação de controle não convive com o traçado animado: ela só aparece.
-                  initial={flow ? { pathLength: 0, opacity: 0 } : { opacity: 0 }}
+                  // Com movimento reduzido, nada se desenha: as ligações já nascem prontas.
+                  initial={reduce ? false : flow ? { pathLength: 0, opacity: 0 } : { opacity: 0 }}
                   animate={flow ? { pathLength: 1, opacity: 1 } : { opacity: 1 }}
-                  transition={{ duration: 0.8, delay: 0.15 + i * 0.07, ease: [0.22, 1, 0.36, 1] }}
+                  transition={{ duration: 0.5, delay: 0.12 + i * 0.04, ease: EASE_OUT }}
                 />
                 {!reduce && flow && (
                   <rect
@@ -205,9 +207,9 @@ export function ArchitectureDiagram({ study }: { study: CaseStudy }) {
                   data-kind={n.kind}
                   data-selected={isSel ? "true" : undefined}
                   onClick={() => setSelected(n.id)}
-                  initial={{ opacity: 0, y: 6 }}
+                  initial={reduce ? false : { opacity: 0, y: 6 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.4, delay: 0.05 + i * 0.05 }}
+                  transition={{ duration: 0.24, delay: i * 0.03, ease: EASE_OUT }}
                 >
                   <path d={shapePath(n.kind, g.w, g.h)} className={styles.shape} />
                   {n.kind === "dados" && (
@@ -249,7 +251,7 @@ export function ArchitectureDiagram({ study }: { study: CaseStudy }) {
           <ul className={styles.nodeList}>
             {nodes.map((n) => (
               <li key={n.id}>
-                <button type="button" className={styles.nodeButton} aria-pressed={n.id === selected} onClick={() => setSelected(n.id)}>
+                <button type="button" className={`toque ${styles.nodeButton}`} aria-pressed={n.id === selected} onClick={() => setSelected(n.id)}>
                   <KindIcon kind={n.kind} />
                   {n.label}
                 </button>
@@ -257,23 +259,21 @@ export function ArchitectureDiagram({ study }: { study: CaseStudy }) {
             ))}
           </ul>
         </div>
+        {/* Clique frequente: o detalhe anterior sai na hora e o novo assenta em 160 ms (nada espera nada). */}
         <div className={styles.detail} aria-live="polite">
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.div
-              key={sel.id}
-              initial={{ opacity: 0, x: 10 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -6, transition: { duration: 0.12 } }}
-              transition={{ duration: 0.24 }}
-            >
-              <p className={`mono ${styles.detailKind}`}>
-                {KIND_LABEL[sel.kind]}
-                {sel.sub ? ` · ${sel.sub}` : ""}
-              </p>
-              <p className={styles.detailName}>{sel.label}</p>
-              <p className={styles.detailText}>{sel.role}</p>
-            </motion.div>
-          </AnimatePresence>
+          <motion.div
+            key={sel.id}
+            initial={sel.id === defaultNode ? false : { opacity: 0.4, x: 6 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.16, ease: EASE_OUT }}
+          >
+            <p className={`mono ${styles.detailKind}`}>
+              {KIND_LABEL[sel.kind]}
+              {sel.sub ? ` · ${sel.sub}` : ""}
+            </p>
+            <p className={styles.detailName}>{sel.label}</p>
+            <p className={styles.detailText}>{sel.role}</p>
+          </motion.div>
         </div>
       </div>
       <p className={styles.caption}>{caption}</p>

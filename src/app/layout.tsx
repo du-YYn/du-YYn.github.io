@@ -55,8 +55,11 @@ export const viewport: Viewport = {
   colorScheme: "light",
 };
 
-/** Sem JavaScript, o estado inicial das animações (opacidade zero) não pode esconder o conteúdo. */
-const noScriptCss = `<style>[style*="opacity:0"],[style*="opacity: 0"],[style*="translateY("],[style*="scaleX(0)"]{opacity:1!important;transform:none!important}</style>`;
+/**
+ * Sem JavaScript, o estado inicial das entradas por rolagem (opacidade zero, máscara, traço por desenhar)
+ * não pode esconder o conteúdo. As entradas da primeira dobra são CSS puro e rodam sem JavaScript.
+ */
+const noScriptCss = `<style>[data-reveal],[style*="opacity:0"],[style*="opacity: 0"],[style*="translateY("],[style*="scaleX(0)"]{opacity:1!important;transform:none!important;clip-path:none!important}[data-reveal]{stroke-dasharray:none!important;stroke-dashoffset:0!important}</style>`;
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (

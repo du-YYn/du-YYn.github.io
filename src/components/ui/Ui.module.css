@@ -185,9 +185,9 @@
 .head[data-tone="placa"] .balloon text {
   fill: var(--porcelana);
 }
+/* Alfa na cor, não opacidade: com movimento reduzido o estado final da entrada não muda o tom. */
 .head[data-tone="placa"] .leader {
-  background: var(--porcelana);
-  opacity: 0.6;
+  background: rgba(238, 242, 250, 0.6);
 }
 .head[data-tone="placa"] .headLabel {
   color: var(--porcelana);
@@ -210,4 +210,21 @@
     width: 40px;
     height: 40px;
   }
+}
+
+/* ───────── Contador (count up) ───────── */
+
+/* O texto final, invisível, reserva a largura; o número vivo conta por cima, em algarismos tabulares. */
+.count {
+  display: inline-grid;
+  font-variant-numeric: tabular-nums;
+}
+
+.countGhost,
+.countLive {
+  grid-area: 1 / 1;
+}
+
+.countGhost {
+  visibility: hidden;
 }

@@ -1,3 +1,22 @@
+/* Keyframes locais (em CSS Modules, o nome da animação é local ao arquivo). */
+@keyframes confirma {
+  0% {
+    transform: scale(0.6);
+  }
+  60% {
+    transform: scale(1.14);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes traco {
+  from {
+    transform: scaleX(0);
+  }
+}
+
 /* ───────── Instrumento de consulta ───────── */
 
 .instrument {
@@ -80,6 +99,23 @@
   align-self: center;
 }
 
+/* "Perguntar" e "Lendo…" na mesma célula: a largura é a do maior, a troca é um crossfade curto. */
+.submitLabel {
+  display: grid;
+  justify-items: center;
+}
+
+.submitLabel > span {
+  grid-area: 1 / 1;
+  transition: opacity var(--t-micro) var(--ease-state), transform var(--t-micro) var(--ease-state), visibility var(--t-micro);
+}
+
+.submitLabel > span:not([data-on]) {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(4px);
+}
+
 .arrow {
   flex: none;
 }
@@ -101,11 +137,13 @@
   overflow: hidden;
 }
 
+/* Cada traço engrossa por scaleX (sem mexer na largura): a régua enche na hora em que se digita. */
 .tick {
   width: 1px;
   height: 6px;
   background: var(--fio-forte);
-  transition: background-color 0.2s var(--ease-out), height 0.2s var(--ease-out);
+  transform-origin: left center;
+  transition: background-color 0.12s var(--ease-state), transform 0.12s var(--ease-out);
 }
 
 .tick[data-major="true"] {
@@ -114,7 +152,7 @@
 
 .tick[data-on="true"] {
   background: var(--ultramar);
-  width: 2px;
+  transform: scaleX(2);
 }
 
 .ruler[data-reading="true"] .ticks::after {
@@ -149,6 +187,10 @@
 
 /* ───────── Leitura da resposta ───────── */
 
+.readingSlot {
+  position: relative;
+}
+
 .readingSlot:empty {
   display: none;
 }
@@ -161,6 +203,7 @@
   position: relative;
 }
 
+/* O ponto vermelhão marca a consulta nova com um pop curto. */
 .reading::before {
   content: "";
   position: absolute;
@@ -170,6 +213,12 @@
   height: 9px;
   border-radius: 50%;
   background: var(--sinal);
+  animation: confirma 0.26s var(--ease-out) both;
+}
+
+.readingBody {
+  display: grid;
+  gap: var(--s3);
 }
 
 .readingHead {
@@ -243,10 +292,16 @@
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 4px;
+  transition: text-decoration-color var(--t-micro) var(--ease-out), transform var(--t-micro) var(--ease-out);
 }
 
 .nextLink:hover {
   text-decoration-color: var(--sinal);
+}
+
+.nextLink:active {
+  transform: scale(0.96);
+  transition-duration: 60ms;
 }
 
 /* ───────── Índice de rotas (sumário de caderno técnico) ───────── */
@@ -274,12 +329,18 @@
   padding: var(--s3) var(--s1);
   border-bottom: 1px solid var(--fio);
   text-align: left;
-  transition: background-color 0.18s var(--ease-out);
+  transition: background-color var(--t-micro) var(--ease-out), opacity var(--t-micro) var(--ease-state);
 }
 
 .route:hover,
 .route:focus-visible {
   background: rgba(211, 221, 245, 0.55);
+}
+
+/* Toque: o fundo firma em 60 ms e a pergunta anda 2 px na direção do destino. */
+.route:active:not(:disabled) {
+  background: var(--veu);
+  transition-duration: 60ms;
 }
 
 .route:disabled {
@@ -296,6 +357,12 @@
   font-size: 1.125rem;
   line-height: 1.3;
   color: var(--nanquim);
+  transition: color var(--t-micro) var(--ease-out), transform var(--t-micro) var(--ease-out);
+}
+
+.route:active:not(:disabled) .routeQuery {
+  transform: translateX(2px);
+  transition-duration: 60ms;
 }
 
 .route:hover .routeQuery,
@@ -435,17 +502,29 @@
   fill: var(--porcelana);
   stroke: var(--ultramar);
   stroke-width: 1.5;
-  transition: r 0.25s var(--ease-out), fill 0.25s var(--ease-out);
+  vector-effect: non-scaling-stroke;
+  /* O ponto cresce por scale (raio fixo de 6), não pelo atributo r. */
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(0.583);
+  transition: transform var(--t-ui) var(--ease-out), fill var(--t-micro) var(--ease-state), stroke var(--t-micro) var(--ease-state);
 }
 
 .dialStop[data-active="true"] .dialDot {
   fill: var(--sinal);
   stroke: var(--sinal);
+  transform: scale(1);
+}
+
+.dialStop:active .dialDot {
+  transform: scale(0.45);
+  transition-duration: 60ms;
 }
 
 .dialNum {
   font-family: var(--f-mono);
   font-size: 10px;
+  font-variant-numeric: tabular-nums;
   fill: var(--ardosia);
 }
 
@@ -457,6 +536,7 @@
   letter-spacing: 0.05em;
   text-transform: uppercase;
   fill: var(--nanquim);
+  transition: fill var(--t-micro) var(--ease-state);
 }
 
 .dialStop[data-active="true"] .dialName {
@@ -491,6 +571,7 @@
   font-family: var(--f-mono);
   font-size: 9.5px;
   letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
   fill: var(--ardosia);
 }
 
@@ -499,6 +580,7 @@
   font-stretch: 125%;
   font-weight: 800;
   font-size: 19px;
+  font-variant-numeric: tabular-nums;
   fill: var(--ultramar);
 }
 
@@ -508,9 +590,15 @@
 
 /* ───────── Nota do guia no destino ───────── */
 
+/* Acordeão: a linha da grade vai de 0fr a 1fr (o Motion interpola); o recorte fica no filho. */
 .note {
-  overflow: hidden;
+  display: grid;
   outline: none;
+}
+
+.noteClip {
+  min-height: 0;
+  overflow: hidden;
 }
 
 .note:focus-visible .noteInner {
@@ -519,6 +607,7 @@
 }
 
 .noteInner {
+  position: relative;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
   gap: var(--s4);
@@ -526,7 +615,20 @@
   margin-bottom: var(--s5);
   padding: var(--s4) var(--s4) var(--s4) var(--s4);
   background: var(--porcelana-funda);
-  border-top: 2px solid var(--sinal);
+  border-top: 2px solid transparent;
+}
+
+/* O fio vermelhão do topo: desenha-se da esquerda (a origem da nota) quando ela abre. */
+.noteInner::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -2px;
+  height: 2px;
+  background: var(--sinal);
+  transform-origin: left center;
+  animation: traco 0.36s var(--ease-out) 0.06s both;
 }
 
 .noteBalloon {
@@ -541,6 +643,7 @@
   font-stretch: 125%;
   font-weight: 800;
   font-size: 0.8125rem;
+  animation: confirma 0.28s var(--ease-out) 0.1s both;
 }
 
 .noteBody {
@@ -578,11 +681,17 @@
   letter-spacing: 0.05em;
   text-transform: uppercase;
   text-decoration: none;
+  transition: transform var(--t-micro) var(--ease-out);
 }
 
 .noteBack:hover {
   text-decoration: underline;
   text-underline-offset: 4px;
+}
+
+.noteBack:active {
+  transform: scale(0.97);
+  transition-duration: 60ms;
 }
 
 .noteClose {
@@ -592,16 +701,27 @@
   height: 40px;
   margin: -8px -8px 0 0;
   color: var(--ardosia);
+  transition: color var(--t-micro) var(--ease-out), transform var(--t-micro) var(--ease-out);
 }
 
 .noteClose:hover {
   color: var(--nanquim);
 }
 
+.noteClose:active {
+  transform: scale(0.9);
+  transition-duration: 60ms;
+}
+
 /* Nota sobre a placa de cianótipo */
 .note[data-tone="placa"] .noteInner {
   background: var(--cianotipo-fundo);
-  border-top-color: var(--sinal-placa);
+}
+.note[data-tone="placa"] .noteInner::before {
+  background: var(--sinal-placa);
+}
+.note[data-tone="placa"]:focus-visible .noteInner {
+  outline-color: var(--sinal-placa);
 }
 .note[data-tone="placa"] .noteBalloon {
   border-color: var(--sinal-placa);

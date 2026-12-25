@@ -3,6 +3,7 @@
 import { motion } from "motion/react";
 import { sectionNames, sectionOrder, sheetNumbers } from "@/content/profile";
 import type { SectionId } from "@/content/types";
+import { SPRING_MICRO, entra } from "@/lib/motion";
 import { usePortfolioController } from "../PortfolioController";
 import { pad3 } from "./GuideInstrument";
 import styles from "./Guide.module.css";
@@ -41,6 +42,8 @@ const DIAL_NAME: Record<SectionId, string> = {
  * Mostrador de rotas: as 7 pranchas em volta; a agulha aponta o destino da última consulta e,
  * ao passar por uma rota, a prévia do destino dela. Os nomes levam às seções.
  * Camadas em HTML (anel, rótulos, agulha) para cada giro acontecer em torno do centro do mostrador.
+ * Entrada em CSS (anel gira 24°, rótulos acendem em cascata, a agulha varre até o Guia e assenta).
+ * Depois disso a agulha segue a rota com a mola de microinteração: responde na hora, interrompível.
  */
 export function RouteDial() {
   const { dial, consultation, goToSection } = usePortfolioController();
@@ -52,12 +55,7 @@ export function RouteDial() {
   return (
     <div className={styles.dialWrap}>
       <div className={styles.dial} role="img" aria-label={`Mostrador de rotas: aponta para ${sectionNames[pointing]}`}>
-        <motion.div
-          className={styles.dialLayer}
-          initial={{ opacity: 0, rotate: -30 }}
-          animate={{ opacity: 1, rotate: 0 }}
-          transition={{ duration: 1.2, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
-        >
+        <div className={`entra ${styles.dialLayer}`} data-entra="gira" style={entra(200, 700)}>
           <svg viewBox={VIEW} aria-hidden="true">
             <circle cx={C} cy={C} r={R_RING + 16} className={styles.dialOuter} />
             <circle cx={C} cy={C} r={R_RING} className={styles.dialRing} />
@@ -69,7 +67,7 @@ export function RouteDial() {
             })}
             <path d={`M ${trackA.x} ${trackA.y} A ${R_TRACK} ${R_TRACK} 0 1 1 ${trackB.x} ${trackB.y}`} className={styles.dialArc} />
           </svg>
-        </motion.div>
+        </div>
 
         <svg viewBox={VIEW} className={styles.dialLayer} aria-hidden="true">
           {sectionOrder.map((s, i) => {
@@ -78,39 +76,35 @@ export function RouteDial() {
             const dot = polar(R_TRACK, a);
             const active = s === pointing;
             return (
-              <motion.g
+              <g
                 key={s}
-                className={styles.dialStop}
+                className={`entra ${styles.dialStop}`}
                 data-active={active ? "true" : undefined}
                 onClick={() => goToSection(s)}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ duration: 0.4, delay: 0.6 + i * 0.05 }}
+                style={entra(380 + i * 40, 300)}
               >
                 <circle cx={dot.x} cy={dot.y} r={14} className={styles.dialHit} />
-                <circle cx={dot.x} cy={dot.y} r={active ? 6 : 3.5} className={styles.dialDot} />
+                <circle cx={dot.x} cy={dot.y} r={6} className={styles.dialDot} />
                 <text x={p.x} y={p.y - 3} textAnchor="middle" className={styles.dialNum}>
                   {sheetNumbers[s]}
                 </text>
                 <text x={p.x} y={p.y + 12} textAnchor="middle" className={styles.dialName}>
                   {DIAL_NAME[s]}
                 </text>
-              </motion.g>
+              </g>
             );
           })}
         </svg>
 
-        <motion.div
-          className={styles.dialLayer}
-          initial={{ rotate: START - 24 }}
-          animate={{ rotate: angle }}
-          transition={{ type: "spring", stiffness: 120, damping: 19, mass: 0.9, delay: consultation ? 0 : 0.9 }}
-        >
-          <svg viewBox={VIEW} aria-hidden="true">
-            <line x1={C} y1={C + 36} x2={C} y2={C - (R_TRACK - 22)} className={styles.needleLine} />
-            <path d={`M ${C - 6} ${C - (R_TRACK - 34)} L ${C} ${C - (R_TRACK - 14)} L ${C + 6} ${C - (R_TRACK - 34)} Z`} className={styles.needleTip} />
-          </svg>
-        </motion.div>
+        {/* A varredura de entrada fica no invólucro (CSS); a agulha já nasce no destino, inclusive sem JavaScript. */}
+        <div className={`entra ${styles.dialLayer}`} data-entra="agulha" style={entra(520, 760)}>
+          <motion.div className={styles.dialLayer} initial={false} animate={{ rotate: angle }} transition={SPRING_MICRO}>
+            <svg viewBox={VIEW} aria-hidden="true">
+              <line x1={C} y1={C + 36} x2={C} y2={C - (R_TRACK - 22)} className={styles.needleLine} />
+              <path d={`M ${C - 6} ${C - (R_TRACK - 34)} L ${C} ${C - (R_TRACK - 14)} L ${C + 6} ${C - (R_TRACK - 34)} Z`} className={styles.needleTip} />
+            </svg>
+          </motion.div>
+        </div>
 
         <svg viewBox={VIEW} className={styles.dialLayer} aria-hidden="true">
           <circle cx={C} cy={C} r={60} className={styles.hub} />

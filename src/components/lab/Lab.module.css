@@ -1,3 +1,30 @@
+/* Keyframes locais (em CSS Modules, o nome da animação é local ao arquivo). */
+@keyframes confirma {
+  0% {
+    transform: scale(0.6);
+  }
+  60% {
+    transform: scale(1.14);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Fluxo concluído: o anel cresce 5% e assenta, uma vez (pico e fim, discreto). */
+@keyframes sela {
+  40% {
+    transform: scale(1.05);
+  }
+}
+
+/* Sinal da estação em execução: respira na opacidade (sem deslocamento). */
+@keyframes respira {
+  50% {
+    opacity: 0.45;
+  }
+}
+
 /* Placa de cianótipo: a única área escura da prancha, em azul de impressão (não navy). */
 .plate {
   margin-top: clamp(72px, 11vw, 144px);
@@ -15,6 +42,11 @@
 
 .inner {
   position: relative;
+}
+
+/* Sobre o cianótipo, o anel de foco usa o vermelhão claro: contraste acima de 3:1 com a placa. */
+.plate :focus-visible {
+  outline-color: var(--sinal-placa);
 }
 
 .disclaimer {
@@ -86,6 +118,7 @@
 .knobNum {
   font-family: var(--f-mono);
   font-size: 10px;
+  font-variant-numeric: tabular-nums;
   fill: var(--gelo);
 }
 
@@ -124,6 +157,13 @@
   border-bottom: 1px solid var(--fio-placa);
   text-align: left;
   color: var(--porcelana);
+  transition: background-color var(--t-micro) var(--ease-out);
+}
+
+/* Toque no cenário: o fundo acende em 60 ms e o número afunda; ao selecionar, o número dá um pop. */
+.option:active {
+  background: rgba(238, 242, 250, 0.06);
+  transition-duration: 60ms;
 }
 
 .optionMark {
@@ -145,12 +185,20 @@
   border-radius: 50%;
   color: var(--porcelana);
   font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+  transition: transform var(--t-micro) var(--ease-out), background-color var(--t-micro) var(--ease-state), border-color var(--t-micro) var(--ease-state), color var(--t-micro) var(--ease-state);
+}
+
+.option:active .optionNum {
+  transform: scale(0.88);
+  transition-duration: 60ms;
 }
 
 .option[aria-checked="true"] .optionNum {
   border-color: var(--sinal-placa);
   background: var(--sinal-placa);
   color: var(--cianotipo-fundo);
+  animation: confirma 0.24s var(--ease-out);
 }
 
 .optionText {
@@ -195,6 +243,10 @@
   height: 100%;
 }
 
+.run[data-status="concluido"] .runRing {
+  animation: sela 0.44s var(--ease-out);
+}
+
 .runTrack {
   fill: none;
   stroke: rgba(238, 242, 250, 0.28);
@@ -232,6 +284,7 @@
 
 .runIcon {
   color: var(--sinal-texto);
+  animation: confirma 0.24s var(--ease-out);
 }
 
 .runText {
@@ -283,7 +336,25 @@
   border-radius: 50%;
   background: var(--cianotipo);
   color: var(--porcelana);
-  transition: background-color 0.25s var(--ease-out), color 0.25s var(--ease-out), border-color 0.25s var(--ease-out);
+  font-variant-numeric: tabular-nums;
+  transition: background-color var(--t-ui) var(--ease-state), color var(--t-ui) var(--ease-state), border-color var(--t-ui) var(--ease-state);
+}
+
+/* O check da estação concluída entra com um pop curto. */
+.stationCheck {
+  animation: confirma 0.26s var(--ease-out);
+}
+
+/* Trecho do trilho até a próxima estação: enche (scaleX/scaleY) quando a estação termina. */
+.station::after {
+  content: "";
+  position: absolute;
+  background: var(--porcelana);
+  transition: transform 0.28s var(--ease-state);
+}
+
+.station:last-child::after {
+  display: none;
 }
 
 .station[data-state="feito"] .stationDot {
@@ -301,6 +372,7 @@
   inset: -8px;
   border: 2px solid var(--sinal-placa);
   border-radius: 50%;
+  animation: respira 1.2s var(--ease-state) infinite;
 }
 
 .stationText {
@@ -341,6 +413,17 @@
     width: 1.5px;
     transform-origin: top center;
   }
+  .station::after {
+    left: 19.25px;
+    top: 20px;
+    bottom: calc(-1 * var(--s4) - 20px);
+    width: 1.5px;
+    transform-origin: top center;
+    transform: scaleY(0);
+  }
+  .station[data-state="feito"]::after {
+    transform: scaleY(1);
+  }
 }
 
 /* Horizontal (tela larga): as estações ficam lado a lado sobre o trilho. */
@@ -355,6 +438,17 @@
     top: 19.25px;
     height: 1.5px;
     transform-origin: left center;
+  }
+  .station::after {
+    left: 50%;
+    top: 19.25px;
+    width: calc(100% + var(--s3));
+    height: 1.5px;
+    transform-origin: left center;
+    transform: scaleX(0);
+  }
+  .station[data-state="feito"]::after {
+    transform: scaleX(1);
   }
   .station {
     grid-template-columns: minmax(0, 1fr);

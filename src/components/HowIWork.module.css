@@ -15,15 +15,26 @@
 
 .clause {
   position: relative;
+  isolation: isolate;
   display: grid;
   grid-template-columns: 88px minmax(0, 1fr);
   gap: var(--s4);
   padding: var(--s5) var(--s2) var(--s6) 0;
-  transition: background-color 0.3s var(--ease-out);
 }
 
-.clause[data-focused="true"] {
+/* Cláusula que o guia apontou: o véu acende por opacidade (compositor), não por cor de fundo. */
+.clause::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
   background: rgba(211, 221, 245, 0.6);
+  opacity: 0;
+  transition: opacity var(--t-ui) var(--ease-state);
+}
+
+.clause[data-focused="true"]::before {
+  opacity: 1;
 }
 
 .rule {

@@ -1,14 +1,49 @@
-/* Cabeçalho grudado no topo: ocupa espaço no fluxo, não flutua por cima da página. */
+/*
+ * Cabeçalho grudado no topo: ocupa espaço no fluxo, não flutua por cima da página.
+ * Ao rolar, a barra recolhe só por transform (o bloco no fluxo mantém a altura: nada pula, nenhuma âncora
+ * muda de lugar). A faixa que sobra embaixo deixa o clique passar para a página.
+ */
 .header {
   position: sticky;
   top: 0;
   z-index: var(--z-header);
+  /* Quanto a barra recolhe ao rolar (só por transform: não mexe no fluxo nem nas âncoras). */
+  --header-shrink: 8px;
+  pointer-events: none;
+}
+
+.dock {
+  position: relative;
+  transition: transform var(--t-ui) var(--ease-state);
+}
+
+.header[data-compact="true"] .dock {
+  transform: translateY(calc(-1 * var(--header-shrink)));
 }
 
 .bar {
   position: relative;
   background: var(--porcelana);
   border-bottom: 1px solid var(--fio-forte);
+  pointer-events: auto;
+}
+
+/* Sombra sutil só com a página rolada: um véu de tinta abaixo do fio, por opacidade. */
+.bar::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 10px;
+  background: linear-gradient(to bottom, rgba(11, 20, 70, 0.09), rgba(11, 20, 70, 0));
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--t-ui) var(--ease-state);
+}
+
+.header[data-compact="true"] .bar::after {
+  opacity: 1;
 }
 
 .inner {
@@ -17,6 +52,12 @@
   justify-content: space-between;
   gap: var(--s4);
   min-height: 64px;
+  transition: transform var(--t-ui) var(--ease-state);
+}
+
+/* O conteúdo desce metade do recolhimento: fica centrado na barra compacta. */
+.header[data-compact="true"] .inner {
+  transform: translateY(calc(var(--header-shrink) / 2));
 }
 
 .brand {
@@ -26,6 +67,21 @@
   min-height: 44px;
   color: var(--ultramar);
   text-decoration: none;
+}
+
+.brandMark {
+  display: block;
+  transform-origin: left center;
+  transition: transform var(--t-ui) var(--ease-state);
+}
+
+.header[data-compact="true"] .brandMark {
+  transform: scale(0.88);
+}
+
+.brand:active .brandMark {
+  transform: scale(0.84);
+  transition-duration: 60ms;
 }
 
 .brandText {
@@ -61,10 +117,34 @@
   letter-spacing: 0.06em;
   text-transform: uppercase;
   text-decoration: none;
+  transition: color var(--t-micro) var(--ease-out), transform var(--t-micro) var(--ease-out);
 }
 
 .navLink:hover {
   color: var(--ultramar);
+}
+
+/* Prévia no hover: um fio claro se desenha da esquerda; o traço ativo (ultramar) desliza por cima. */
+.navLink::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 8px;
+  height: 2px;
+  background: var(--fio-forte);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform var(--t-micro) var(--ease-out);
+}
+
+.navLink:hover::after {
+  transform: scaleX(1);
+}
+
+.navLink:active {
+  transform: translateY(1px) scale(0.97);
+  transition-duration: 60ms;
 }
 
 .navNum {
@@ -77,6 +157,7 @@
   left: 0;
   right: 0;
   bottom: 8px;
+  z-index: 1;
   height: 2px;
   background: var(--ultramar);
 }
@@ -100,10 +181,17 @@
   text-decoration: underline;
   text-underline-offset: 5px;
   text-decoration-thickness: 1px;
+  transition: text-decoration-color var(--t-micro) var(--ease-out), transform var(--t-micro) var(--ease-out);
 }
 
 .ask:hover {
   text-decoration-color: var(--sinal);
+}
+
+.ask:active,
+.menuButton:active {
+  transform: scale(0.96);
+  transition-duration: 60ms;
 }
 
 .linkedin {
@@ -124,6 +212,7 @@
   font-size: 0.75rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
+  transition: transform var(--t-micro) var(--ease-out);
 }
 
 .menuIcon {
@@ -133,30 +222,30 @@
   height: 10px;
 }
 
+/* Dois traços que viram um X: só transform (translate e rotate), interrompível no meio. */
 .menuIcon span {
   position: absolute;
   left: 0;
   right: 0;
+  top: 4px;
   height: 2px;
   background: currentColor;
-  transition: transform 0.2s var(--ease-out), top 0.2s var(--ease-out);
+  transition: transform 0.2s var(--ease-state);
 }
 
 .menuIcon span:first-child {
-  top: 0;
+  transform: translateY(-4px);
 }
 
 .menuIcon span:last-child {
-  top: 8px;
+  transform: translateY(4px);
 }
 
 .menuIcon[data-open="true"] span:first-child {
-  top: 4px;
   transform: rotate(45deg);
 }
 
 .menuIcon[data-open="true"] span:last-child {
-  top: 4px;
   transform: rotate(-45deg);
 }
 
@@ -203,6 +292,7 @@
   background: var(--porcelana);
   border-bottom: 2px solid var(--ultramar);
   padding-block: var(--s2) var(--s4);
+  pointer-events: auto;
 }
 
 .menuLink {
@@ -219,6 +309,11 @@
   letter-spacing: 0.04em;
   text-transform: uppercase;
   text-decoration: none;
+  transition: color var(--t-micro) var(--ease-out), background-color var(--t-micro) var(--ease-out);
+}
+
+.menuLink:active {
+  background: var(--porcelana-funda);
 }
 
 .menuLink .mono,
@@ -232,6 +327,9 @@
 }
 
 @media (max-width: 899px) {
+  .header {
+    --header-shrink: 6px;
+  }
   .inner {
     min-height: 56px;
   }
@@ -241,7 +339,22 @@
 }
 
 @media (max-width: 359px) {
-  .brandText {
+  .brandMark {
+  display: block;
+  transform-origin: left center;
+  transition: transform var(--t-ui) var(--ease-state);
+}
+
+.header[data-compact="true"] .brandMark {
+  transform: scale(0.88);
+}
+
+.brand:active .brandMark {
+  transform: scale(0.84);
+  transition-duration: 60ms;
+}
+
+.brandText {
     display: none;
   }
 }

@@ -24,6 +24,11 @@
   color: var(--gelo);
 }
 
+/* Sobre a placa ultramar, o anel de foco usa o vermelhão claro: contraste acima de 3:1. */
+.plate :focus-visible {
+  outline-color: var(--sinal-placa);
+}
+
 .title {
   font-family: var(--f-rotulo);
   font-stretch: 125%;

@@ -48,11 +48,18 @@
   --wrap: 1240px;
   --gutter: clamp(16px, 4.2vw, 44px);
 
-  /* Altura real do cabeçalho: medida em tempo real pelo SiteHeader; estes valores são só o ponto de partida. */
-  --header-h: 64px;
+  /*
+   * Altura que o cabeçalho ocupa com a página rolada (já compacto): medida em tempo real pelo SiteHeader.
+   * Toda âncora só é alcançada com a página rolada, então é esta a altura que importa. Valores de partida.
+   */
+  --header-h: 57px;
 
+  /* Movimento: entrada (ease-out), saída (ease-in), mudança de estado (ease-in-out). Nunca linear. */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-in: cubic-bezier(0.55, 0, 0.75, 0.2);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --ease-state: cubic-bezier(0.4, 0, 0.2, 1);
+  --t-micro: 140ms;
+  --t-ui: 220ms;
 
   --z-header: 40;
   --z-menu: 50;
@@ -63,7 +70,7 @@
 
 @media (max-width: 899px) {
   :root {
-    --header-h: 56px;
+    --header-h: 51px;
   }
 }
 
@@ -222,7 +229,25 @@ svg {
   text-transform: uppercase;
   text-decoration: none;
   white-space: nowrap;
-  transition: color 0.18s var(--ease-out);
+  transition: color 0.18s var(--ease-out), transform var(--t-micro) var(--ease-out);
+}
+
+/* Toque: afunda na hora (60 ms) e volta com ease-out. A seta acompanha o hover (ação secundária). */
+.chanfro:active:not(:disabled) {
+  transform: scale(0.97);
+  transition-duration: 60ms;
+}
+
+.chanfro > svg {
+  transition: transform var(--t-micro) var(--ease-out);
+}
+
+.chanfro:hover:not(:disabled) > svg {
+  transform: translateX(2px);
+}
+
+.chanfro:hover:not(:disabled) > svg[data-seta="sai"] {
+  transform: translate(1.5px, -1.5px);
 }
 
 .chanfro::before,
@@ -246,11 +271,6 @@ svg {
 
 .chanfro:hover::after {
   background: var(--ultramar-fundo);
-}
-
-.chanfro:active::before,
-.chanfro:active::after {
-  transform: translateY(1px);
 }
 
 .chanfro[data-variante="linha"] {
@@ -352,12 +372,139 @@ main:focus {
   justify-self: start;
 }
 
+/* ───────── Movimento ───────── */
+
+/*
+ * Entrada da primeira dobra em CSS puro: começa no primeiro paint, sem esperar a hidratação, e roda
+ * mesmo sem JavaScript. `--entra-d` é o atraso de cada peça; `data-entra` escolhe o movimento.
+ */
+.entra {
+  animation: entra-fade var(--entra-t, 420ms) var(--ease-out) var(--entra-d, 0ms) both;
+}
+
+.entra[data-entra="sobe"] {
+  animation-name: entra-sobe;
+}
+
+.entra[data-entra="lado"] {
+  animation-name: entra-lado;
+}
+
+/* Subir da máscara: a linha sai de baixo do overflow da própria linha, na linha de base. */
+.entra[data-entra="mascara"] {
+  animation-name: entra-mascara;
+}
+
+.entra[data-entra="traco"] {
+  animation-name: entra-traco;
+}
+
+.entra[data-entra="gira"] {
+  animation-name: entra-gira;
+}
+
+.entra[data-entra="agulha"] {
+  animation-name: entra-agulha;
+}
+
+@keyframes entra-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes entra-sobe {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@keyframes entra-lado {
+  from {
+    opacity: 0;
+    transform: translateX(-12px);
+  }
+}
+
+@keyframes entra-mascara {
+  from {
+    transform: translateY(108%);
+  }
+}
+
+@keyframes entra-traco {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes entra-gira {
+  from {
+    opacity: 0;
+    transform: rotate(-24deg);
+  }
+}
+
+/* Agulha de instrumento: varre até o ponto, passa 1,5° e assenta. */
+@keyframes entra-agulha {
+  0% {
+    transform: rotate(-24deg);
+  }
+  72% {
+    transform: rotate(1.5deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+/*
+ * Área de toque de 44 px no celular sem mexer no layout: o pseudo-elemento estende o alvo do clique
+ * em volta do controle pequeno (o desenho continua o mesmo).
+ */
+.toque {
+  position: relative;
+}
+
+.toque::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: max(100%, 44px);
+  transform: translateY(-50%);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+
+  /* Entradas: troca imediata para o estado final, sem deslocamento, giro ou traço por desenhar. */
+  .entra {
+    animation: none !important;
+  }
+
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+    stroke-dasharray: none !important;
+    stroke-dashoffset: 0 !important;
+  }
+
+  /* Toque sem deslocamento: o retorno fica na cor. */
+  .chanfro:active:not(:disabled),
+  .chanfro:hover:not(:disabled) > svg,
+  .chanfro:hover:not(:disabled) > svg[data-seta="sai"] {
+    transform: none;
   }
 }

@@ -3,6 +3,7 @@
 import { AnimatePresence, motion } from "motion/react";
 import { usePortfolioController } from "../PortfolioController";
 import type { PulseTarget } from "../PortfolioController";
+import { EASE_IN, EASE_OUT, REVEAL } from "@/lib/motion";
 import styles from "./Ui.module.css";
 
 const CORNERS = ["tl", "tr", "br", "bl"] as const;
@@ -35,10 +36,11 @@ export function CropMarks({ tone = "tinta", delay = 0 }: { tone?: "tinta" | "pla
           key={c}
           className={styles.cropItem}
           data-corner={c}
+          {...REVEAL}
           initial={{ opacity: 0, scale: 0.6 }}
           whileInView={{ opacity: 1, scale: 1 }}
           viewport={{ once: true }}
-          transition={{ duration: 0.5, delay: delay + i * 0.06, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: 0.36, delay: delay + i * 0.04, ease: EASE_OUT }}
         >
           <Corner corner={c} size={18} />
         </motion.span>
@@ -62,7 +64,7 @@ export function TargetMarks({ target }: { target: PulseTarget }) {
           className={styles.target}
           aria-hidden="true"
           initial={{ opacity: 1 }}
-          exit={{ opacity: 0, transition: { duration: 0.35 } }}
+          exit={{ opacity: 0, transition: { duration: 0.24, ease: EASE_IN } }}
         >
           {CORNERS.map((c, i) => (
             <motion.span
@@ -71,7 +73,7 @@ export function TargetMarks({ target }: { target: PulseTarget }) {
               data-corner={c}
               initial={{ opacity: 0, x: FROM[c].x, y: FROM[c].y }}
               animate={{ opacity: 1, x: 0, y: 0 }}
-              transition={{ duration: 0.42, delay: i * 0.04, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.3, delay: i * 0.03, ease: EASE_OUT }}
             >
               <Corner corner={c} size={26} />
             </motion.span>

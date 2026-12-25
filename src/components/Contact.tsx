@@ -2,12 +2,12 @@
 
 import { motion } from "motion/react";
 import { contact, linkedin, sheetNumbers } from "@/content/profile";
+import { EASE_OUT, REVEAL } from "@/lib/motion";
 import { GuideNoteSlot } from "./guide/GuideNote";
 import { CropMarks, TargetMarks } from "./ui/Marks";
 import { Monogram } from "./ui/Monogram";
 import styles from "./Contact.module.css";
 
-const EASE = [0.22, 1, 0.36, 1] as const;
 const LINES = ["Vamos", "conversar?"];
 
 /** PR 06: placa ultramar de ponta a ponta, um único caminho (LinkedIn) e o rodapé. */
@@ -29,8 +29,9 @@ export function Contact() {
                 <span key={line} className={styles.line}>
                   <motion.span
                     className={styles.lineInner}
+                    {...REVEAL}
                     variants={{ hidden: { y: "108%" }, shown: { y: "0%" } }}
-                    transition={{ duration: 0.8, delay: 0.1 + i * 0.1, ease: EASE }}
+                    transition={{ duration: 0.62, delay: 0.06 + i * 0.08, ease: EASE_OUT }}
                   >
                     {line}
                   </motion.span>
@@ -41,7 +42,7 @@ export function Contact() {
               <p className={styles.text}>{contact.text}</p>
               <a href={linkedin.href} target="_blank" rel="noopener noreferrer" className={`chanfro ${styles.button}`} data-variante="claro">
                 {contact.action}
-                <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" data-seta="sai">
                   <path d="M4.5 11.5l7-7M5.5 4.5h6v6" fill="none" stroke="currentColor" strokeWidth="1.8" />
                 </svg>
                 <span className="sr-only">(abre em nova aba)</span>

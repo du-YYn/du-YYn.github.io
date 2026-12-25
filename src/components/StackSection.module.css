@@ -24,6 +24,12 @@
   padding: var(--s3) 0;
   text-align: left;
   color: var(--nanquim);
+  transition: background-color var(--t-micro) var(--ease-out);
+}
+
+.stratumButton:active {
+  background: rgba(211, 221, 245, 0.45);
+  transition-duration: 60ms;
 }
 
 @media (min-width: 900px) {
@@ -76,7 +82,12 @@
   border: 1.5px solid var(--ultramar);
   border-radius: 50%;
   color: var(--ultramar);
-  transition: background-color 0.18s var(--ease-out), color 0.18s var(--ease-out);
+  transition: background-color var(--t-micro) var(--ease-out), color var(--t-micro) var(--ease-out), transform var(--t-micro) var(--ease-out);
+}
+
+.stratumButton:active .toggle {
+  transform: scale(0.9);
+  transition-duration: 60ms;
 }
 
 .stratum[data-open="true"] .toggle {
@@ -84,7 +95,33 @@
   color: var(--porcelana);
 }
 
+.toggleBar {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform var(--t-ui) var(--ease-state);
+}
+
+.stratum[data-open="true"] .toggleBar {
+  transform: scaleY(0);
+}
+
+/*
+ * Acordeão: grid-template-rows 0fr → 1fr (a exceção aceita para não animar height). Abre com ease-out
+ * em 260 ms; fecha com ease-in em 180 ms. O conteúdo acende por opacidade e os itens sobem em cascata curta.
+ */
 .body {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.18s var(--ease-in);
+}
+
+.stratum[data-open="true"] .body {
+  grid-template-rows: 1fr;
+  transition: grid-template-rows 0.26s var(--ease-out);
+}
+
+.bodyClip {
+  min-height: 0;
   overflow: hidden;
 }
 
@@ -93,6 +130,13 @@
   grid-template-columns: 48px minmax(0, 1fr);
   gap: var(--s4);
   padding-bottom: var(--s6);
+  opacity: 0;
+  transition: opacity 0.12s var(--ease-in);
+}
+
+.stratum[data-open="true"] .bodyInner {
+  opacity: 1;
+  transition: opacity 0.22s var(--ease-out) 0.04s;
 }
 
 @media (min-width: 900px) {
@@ -132,8 +176,20 @@
   color: var(--nanquim);
 }
 
+/*
+ * Cascata de 30 ms por item, limitada a seis passos (menos de 300 ms no total). Só opacidade: o item é
+ * inline (quebra de linha igual à de antes) e transform não vale em caixa inline.
+ */
 .item {
   display: inline;
+  opacity: 0;
+  transition: opacity 0.12s var(--ease-in);
+}
+
+.stratum[data-open="true"] .item {
+  opacity: 1;
+  transition: opacity 0.22s var(--ease-out);
+  transition-delay: calc(min(var(--j, 0), 6) * 30ms + 60ms);
 }
 
 .sep {
@@ -189,10 +245,22 @@
   font-stretch: 125%;
   font-weight: 800;
   font-size: 0.75rem;
-  transition: background-color 0.18s var(--ease-out), color 0.18s var(--ease-out);
+  transition: background-color var(--t-micro) var(--ease-out), color var(--t-micro) var(--ease-out), transform var(--t-micro) var(--ease-out);
 }
 
 .caseLink:hover .caseBall {
   background: var(--ultramar);
   color: var(--porcelana);
+}
+
+.caseLink:active .caseBall {
+  transform: scale(0.9);
+  transition-duration: 60ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stratumButton:active .toggle,
+  .caseLink:active .caseBall {
+    transform: none;
+  }
 }

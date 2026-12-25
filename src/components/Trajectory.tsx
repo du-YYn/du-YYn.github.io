@@ -2,35 +2,41 @@
 
 import { motion } from "motion/react";
 import { site, trajectory } from "@/content/profile";
+import { EASE_OUT, REVEAL } from "@/lib/motion";
 import { GuideNoteSlot } from "./guide/GuideNote";
 import { SectionHead } from "./ui/SectionHead";
 import { TargetMarks } from "./ui/Marks";
 import styles from "./Trajectory.module.css";
 
-const EASE = [0.22, 1, 0.36, 1] as const;
 const YEARS = [2025, 2026, 2027, 2028, 2029];
 /** Hoje (dezembro de 2026) na régua do curso, de 2025 a 2029. */
 const TODAY = (2026 + 11.5 / 12 - 2025) / (2029 - 2025);
 
-/** Régua do curso: os anos marcados e o ponto de hoje. */
+/**
+ * Régua do curso: os anos marcados e o ponto de hoje. O preenchimento já tem a largura de hoje no CSS
+ * e só cresce de 0 a 1 (scaleX) na entrada: com movimento reduzido ou sem JavaScript, mostra o valor certo.
+ */
 function CourseRuler() {
   return (
     <div className={styles.ruler} aria-hidden="true">
       <div className={styles.rulerBar}>
         <motion.span
           className={styles.rulerFill}
+          style={{ right: `${(1 - TODAY) * 100}%` }}
+          {...REVEAL}
           initial={{ scaleX: 0 }}
-          whileInView={{ scaleX: TODAY }}
+          whileInView={{ scaleX: 1 }}
           viewport={{ once: true }}
-          transition={{ duration: 1.1, delay: 0.2, ease: EASE }}
+          transition={{ duration: 0.7, delay: 0.1, ease: EASE_OUT }}
         />
         <motion.span
           className={styles.today}
           style={{ left: `${TODAY * 100}%` }}
+          {...REVEAL}
           initial={{ opacity: 0, y: -6 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          transition={{ duration: 0.4, delay: 1.1 }}
+          transition={{ duration: 0.28, delay: 0.62, ease: EASE_OUT }}
         >
           <span className="mono">hoje</span>
         </motion.span>
@@ -40,10 +46,11 @@ function CourseRuler() {
           <motion.span
             key={y}
             className={styles.year}
+            {...REVEAL}
             initial={{ opacity: 0 }}
             whileInView={{ opacity: 1 }}
             viewport={{ once: true }}
-            transition={{ duration: 0.3, delay: 0.2 + i * 0.12 }}
+            transition={{ duration: 0.24, delay: 0.1 + i * 0.05 }}
           >
             <span className={styles.yearTick} />
             <span className="mono">{y}</span>

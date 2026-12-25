@@ -42,15 +42,17 @@
   border: 1.5px solid var(--ultramar);
   border-radius: 50%;
   background: var(--porcelana);
-  transition: transform 0.2s var(--ease-out);
+  transition: transform var(--t-micro) var(--ease-out);
 }
 
 .balloonButton:hover .ball {
   transform: translateY(-2px);
 }
 
+/* Toque: o balão afunda na hora (60 ms); a tinta desliza para ele com a mola de microinteração. */
 .balloonButton:active .ball {
-  transform: scale(0.96);
+  transform: scale(0.94);
+  transition-duration: 60ms;
 }
 
 .ballFill {
@@ -243,12 +245,16 @@
   font-size: 0.8125rem;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  transition: color 0.18s var(--ease-out);
+  transition: color var(--t-micro) var(--ease-out), transform var(--t-micro) var(--ease-out);
 }
 
 .tab:hover,
 .tab[aria-selected="true"] {
   color: var(--ultramar);
+}
+
+.tab:active {
+  transform: translateY(1px);
 }
 
 .tabNum {
@@ -391,6 +397,7 @@
   max-width: 280px;
   height: 10px;
   overflow: visible;
+  transform-origin: center;
 }
 
 .cotaLine path {
@@ -559,12 +566,41 @@
   border: 1.5px solid var(--ultramar);
   border-radius: 50%;
   color: var(--ultramar);
-  transition: background-color 0.18s var(--ease-out), color 0.18s var(--ease-out);
+  transition: background-color var(--t-micro) var(--ease-out), color var(--t-micro) var(--ease-out), transform var(--t-micro) var(--ease-out);
+}
+
+.footArrow svg {
+  transition: transform var(--t-micro) var(--ease-out);
 }
 
 .footLink:hover .footArrow {
   background: var(--ultramar);
   color: var(--porcelana);
+}
+
+/* A seta anda 2 px para o lado do case que vai abrir; o círculo afunda no toque. */
+.footPrev:hover .footArrow svg {
+  transform: translateX(-2px);
+}
+
+.footNext:hover .footArrow svg {
+  transform: translateX(2px);
+}
+
+.footLink:active .footArrow {
+  transform: scale(0.92);
+  transition-duration: 60ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .balloonButton:hover .ball,
+  .balloonButton:active .ball,
+  .tab:active,
+  .footPrev:hover .footArrow svg,
+  .footNext:hover .footArrow svg,
+  .footLink:active .footArrow {
+    transform: none;
+  }
 }
 
 .footLink:hover .footTitle {

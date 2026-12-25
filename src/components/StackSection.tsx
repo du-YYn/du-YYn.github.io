@@ -1,19 +1,24 @@
 "use client";
 
-import { AnimatePresence, motion } from "motion/react";
+import { motion } from "motion/react";
+import type { CSSProperties } from "react";
 import { getCase } from "@/content/cases";
 import { stackLayers } from "@/content/practice";
 import type { StackLayerId } from "@/content/types";
+import { EASE_OUT, REVEAL } from "@/lib/motion";
 import { usePortfolioController } from "./PortfolioController";
 import { GuideNoteSlot } from "./guide/GuideNote";
 import { SectionHead } from "./ui/SectionHead";
 import { TargetMarks } from "./ui/Marks";
 import styles from "./StackSection.module.css";
 
-const EASE = [0.22, 1, 0.36, 1] as const;
 const layerDomId = (id: StackLayerId) => `camada-${id}`;
 
-/** Stack como corte em camadas: um estrato aberto por vez, com hachura de corte. */
+/**
+ * Stack como corte em camadas: um estrato aberto por vez, com hachura de corte.
+ * Acordeão sem animar height: a linha da grade vai de 0fr a 1fr em CSS. O estrato fechado continua no HTML,
+ * mas fica `inert` (fora do Tab e do leitor de tela), como se não existisse.
+ */
 export function StackSection() {
   const { stackLayer, selectStackLayer, openCaseFromAnywhere } = usePortfolioController();
 
@@ -42,10 +47,11 @@ export function StackSection() {
                   key={l.id}
                   className={styles.stratum}
                   data-open={open ? "true" : undefined}
+                  {...REVEAL}
                   initial={{ opacity: 0, y: -14 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, margin: "0px 0px -8% 0px" }}
-                  transition={{ duration: 0.5, delay: i * 0.09, ease: EASE }}
+                  transition={{ duration: 0.36, delay: i * 0.05, ease: EASE_OUT }}
                 >
                   <h3 className={styles.stratumHead}>
                     <button
@@ -60,64 +66,54 @@ export function StackSection() {
                       <span className={styles.name}>{l.name}</span>
                       <span className={styles.description}>{l.description}</span>
                       <span className={styles.toggle} aria-hidden="true">
+                        {/* Mais vira menos: o traço vertical recolhe (scaleY), sem trocar o desenho. */}
                         <svg width="14" height="14" viewBox="0 0 14 14">
-                          <path d={open ? "M2 7h10" : "M2 7h10M7 2v10"} stroke="currentColor" strokeWidth="1.6" />
+                          <path d="M2 7h10" stroke="currentColor" strokeWidth="1.6" />
+                          <path d="M7 2v10" stroke="currentColor" strokeWidth="1.6" className={styles.toggleBar} />
                         </svg>
                       </span>
                     </button>
                   </h3>
-                  <AnimatePresence initial={false}>
-                    {open && (
-                      <motion.div
-                        key="conteudo"
-                        id={`${layerDomId(l.id)}-conteudo`}
-                        role="region"
-                        aria-labelledby={layerDomId(l.id)}
-                        className={styles.body}
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: "auto", opacity: 1 }}
-                        exit={{ height: 0, opacity: 0, transition: { duration: 0.2 } }}
-                        transition={{ duration: 0.4, ease: EASE }}
-                      >
-                        <div className={styles.bodyInner}>
-                          <span className={styles.hatch} aria-hidden="true" />
-                          <div className={styles.content}>
-                            <p className={styles.descriptionMobile}>{l.description}</p>
-                            <p className={styles.items}>
-                              {l.items.map((item, j) => (
-                                <motion.span
-                                  key={item}
-                                  className={styles.item}
-                                  initial={{ opacity: 0, y: 6 }}
-                                  animate={{ opacity: 1, y: 0 }}
-                                  transition={{ duration: 0.28, delay: 0.12 + j * 0.035 }}
-                                >
-                                  {item}
-                                  {j < l.items.length - 1 && <span className={styles.sep} aria-hidden="true" />}
-                                </motion.span>
-                              ))}
-                            </p>
-                            <div className={styles.cases}>
-                              <p className={`rotulo ${styles.casesLabel}`}>Aparece nos cases</p>
-                              <ul className={styles.caseLinks}>
-                                {l.cases.map((id) => {
-                                  const c = getCase(id);
-                                  return (
-                                    <li key={id}>
-                                      <button type="button" className={styles.caseLink} onClick={() => openCaseFromAnywhere(id)}>
-                                        <span className={styles.caseBall}>{c.number}</span>
-                                        <span>{c.short}</span>
-                                      </button>
-                                    </li>
-                                  );
-                                })}
-                              </ul>
-                            </div>
+                  <div
+                    id={`${layerDomId(l.id)}-conteudo`}
+                    role="region"
+                    aria-labelledby={layerDomId(l.id)}
+                    className={styles.body}
+                    inert={!open}
+                  >
+                    <div className={styles.bodyClip}>
+                      <div className={styles.bodyInner}>
+                        <span className={styles.hatch} aria-hidden="true" />
+                        <div className={styles.content}>
+                          <p className={styles.descriptionMobile}>{l.description}</p>
+                          <p className={styles.items}>
+                            {l.items.map((item, j) => (
+                              <span key={item} className={styles.item} style={{ "--j": j } as CSSProperties}>
+                                {item}
+                                {j < l.items.length - 1 && <span className={styles.sep} aria-hidden="true" />}
+                              </span>
+                            ))}
+                          </p>
+                          <div className={styles.cases}>
+                            <p className={`rotulo ${styles.casesLabel}`}>Aparece nos cases</p>
+                            <ul className={styles.caseLinks}>
+                              {l.cases.map((id) => {
+                                const c = getCase(id);
+                                return (
+                                  <li key={id}>
+                                    <button type="button" className={styles.caseLink} onClick={() => openCaseFromAnywhere(id)}>
+                                      <span className={styles.caseBall}>{c.number}</span>
+                                      <span>{c.short}</span>
+                                    </button>
+                                  </li>
+                                );
+                              })}
+                            </ul>
                           </div>
                         </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
+                      </div>
+                    </div>
+                  </div>
                 </motion.li>
               );
             })}
